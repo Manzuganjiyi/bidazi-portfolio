@@ -1,0 +1,7 @@
+# 原始高清视频备份（244MB，超出 GitHub Pages 单文件 100MB 上限，不推送）
+_twenty_original.mp4
+# 压缩过程临时文件
+twenty._new.mp4
+# Python 缓存
+__pycache__/
+*.pyc

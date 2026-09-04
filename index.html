@@ -10,517 +10,690 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet" />
 <style>
   :root{
-    /* World A — 深海 / 悬停（主世界） */
-    --abyss:#062944; --primary:#064E6A; --mid:#2B6C80; --shallow:#5B9CA6;
-    --shallow-soft:#A9C9D2; --void:#05101C;
-    /* 署名暖点 —— 全页只此一颗（书脊） */
+    /* ── 静涌 · 完整调色板（一整组，非零散几色） ─────────────── */
+
+    /* World A · 深海主世界（冷色基底 / 明度阶梯） */
+    --abyss:#05101C; --void:#05101C;  /* 近黑虚空（最深） / void 别名 */
+    --navy:#062944;         /* 深渊 */
+    --primary:#064E6A;      /* 深海青（主色） */
+    --mid:#2B6C80;          /* 中层水色 */
+    --shallow:#5B9CA6;      /* 浅青 */
+    --shallow-soft:#A9C9D2; /* 近白浅青（亮文本） */
+    --paper:#E9EEEF;        /* 标题浅色 */
+
+    /* World B · 撞色能量（Grimes 张力极 · 完整 5 色） */
+    --coral:#D2675A;        /* 珊瑚红 */
+    --sky:#5D95BA;          /* 天蓝 */
+    --violet:#726A89;       /* 暮紫 */
+    --ink:#191919;          /* 近黑 */
+    --cream:#F8F7F4;        /* 米白 */
+
+    /* 观察态 tokens · 封面实测冷调组（补完 World A 的色相跨度） */
+    --sage:#697670;         /* sageGray */
+    --ocean:#406D95;        /* oceanBlue */
+    --pale:#9BA8B0;         /* paleBlue */
+    --beige:#D0C7B5;        /* warmBeige（唯一暖中性，呼应署名） */
+    --teal:#668B9F;         /* mutedTeal */
+    --slate:#273742;        /* deepSlate */
+    --deepnavy:#334F6A;     /* deepNavy */
+
+    /* 署名暖点 —— 全站只此一颗，仅用于可交互链接的悬停 */
     --amber:#E8A05A;
-    /* World B — 撞色 / 拼贴（能量模式，仅 Fish Tears 卡片） */
-    --coral:#D2675A; --sky:#5D95BA; --violet:#726A89; --ink:#191919; --paper:#F8F7F4;
+
+    /* 文本与中性 */
     --text:#A6C2CB; --text-dim:#6E8E97;
-    --line:rgba(91,156,166,.20); --line-strong:rgba(91,156,166,.42);
-    --shadow:0 34px 80px rgba(0,0,0,.55);
+    --line:rgba(91,156,166,.16);
+    --shadow:0 22px 50px rgba(0,0,0,.5);
+    --deck-w:1440px; --deck-h:960px;
+
+    /* 每屏主色：默认 World A 主色，由 [data-wb] 改写为组内任意一色 */
+    --wb:var(--shallow);
   }
   *{box-sizing:border-box;margin:0;padding:0;}
-  html{scroll-behavior:smooth;}
+  html,body{height:100%;}
   body{
     font-family:"Noto Sans SC",system-ui,sans-serif;color:var(--text);
-    background:radial-gradient(150% 115% at 50% -12%, #0c4a66 0%, var(--abyss) 44%, var(--void) 100%);
-    -webkit-font-smoothing:antialiased;position:relative;overflow-x:hidden;
+    background:radial-gradient(140% 122% at 50% -15%, #0c4a66 0%, var(--abyss) 46%, var(--void) 100%);
+    -webkit-font-smoothing:antialiased;overflow:hidden;position:relative;
   }
-  body::before{ /* 暗涌低透明度冷光晕 */
-    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  /* 暗底维度：极淡冷光晕 + 边缘微暗角，让深底有纵深而不平板（非装饰贴纸） */
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
     background:
-      radial-gradient(38% 28% at 80% 20%, rgba(43,108,128,.22), transparent 70%),
-      radial-gradient(30% 24% at 16% 82%, rgba(91,156,166,.12), transparent 70%);
-    filter:blur(10px);
-  }
-  .silk{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.5;}
-  .motes{position:fixed;inset:0;z-index:0;pointer-events:none;}
-  .motes i{position:absolute;border-radius:50%;background:var(--shallow-soft);opacity:.16;filter:blur(.4px);animation:drift linear infinite;}
-  @keyframes drift{0%{transform:translateY(0)}100%{transform:translateY(-46px)}}
-  @media(prefers-reduced-motion:reduce){.motes i{animation:none;}}
+      radial-gradient(56% 50% at 74% 4%, rgba(64,150,178,.66), transparent 70%),
+      radial-gradient(52% 46% at 7% 96%, rgba(91,156,166,.40), transparent 72%),
+      radial-gradient(120% 120% at 50% 124%, rgba(2,8,16,.72), transparent 56%);}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    box-shadow:inset 0 0 240px 56px rgba(2,8,16,.5);}
 
-  .stage{position:relative;z-index:1;display:grid;grid-template-columns:118px 1fr;align-items:stretch;min-height:100vh;}
+  /* 极淡颗粒维度层：胶片颗粒让深底不平板（仍属 World A 冷色体系，不引入暖色） */
+  .grain{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.18;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:180px 180px;}
 
-  /* ===== 书脊 + 分区导航 ===== */
-  .spine{position:relative;border-right:1px solid var(--line);
-    display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
-    padding:42px 0;gap:18px;}
-  .spine .kicker{writing-mode:vertical-rl;font-size:11px;letter-spacing:5px;color:var(--text-dim);text-transform:uppercase;}
-  .spine .scale{position:absolute;left:50%;top:120px;bottom:140px;width:1px;background:var(--line);transform:translateX(-50%);}
-  .spine .scale::before,.spine .scale::after{content:"";position:absolute;left:-3px;width:7px;height:1px;background:var(--line-strong);}
-  .spine .scale::before{top:0;} .spine .scale::after{bottom:0;}
-  .nav{display:flex;flex-direction:column;gap:3px;width:100%;align-items:center;margin-top:8px;}
-  .nav a{width:100%;text-align:center;font-family:"Noto Serif SC",serif;font-size:12px;letter-spacing:1px;
-    color:var(--text-dim);text-decoration:none;padding:6px 0;border-left:2px solid transparent;transition:color .25s,border-color .25s;}
-  .nav a:hover{color:var(--shallow-soft);}
-  .nav a.active{color:var(--shallow-soft);border-left-color:var(--amber);}
-  .spine .cap{writing-mode:vertical-rl;font-size:9px;letter-spacing:3px;color:var(--text-dim);opacity:.55;margin-top:auto;}
-  .spine .dot{width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 14px rgba(232,160,90,.65);margin-top:auto;}
+  /* 每屏主色：从完整调色板中取一色，作全站结构节奏（非贴纸）。
+     一整组在翻页时流转：coral / sky / violet / ocean / sage / teal / pale / deepnavy … */
+  .screen[data-wb="coral"]{--wb:var(--coral);}
+  .screen[data-wb="sky"]{--wb:var(--sky);}
+  .screen[data-wb="violet"]{--wb:var(--violet);}
+  .screen[data-wb="ocean"]{--wb:var(--ocean);}
+  .screen[data-wb="sage"]{--wb:var(--sage);}
+  .screen[data-wb="teal"]{--wb:var(--teal);}
+  .screen[data-wb="pale"]{--wb:var(--pale);}
+  .screen[data-wb="deepnavy"]{--wb:var(--deepnavy);}
+  .screen[data-wb="ink"]{--wb:var(--ink);}
+  .screen[data-wb="cream"]{--wb:var(--cream);}
+  .screen[data-wb="beige"]{--wb:var(--beige);}
+  .screen[data-wb="slate"]{--wb:var(--slate);}
 
-  /* ===== 主区 ===== */
-  .main{position:relative;z-index:1;}
-  .screen{min-height:100vh;display:flex;flex-direction:column;justify-content:center;
-    padding:clamp(40px,6vw,90px) clamp(26px,6vw,96px);max-width:1180px;}
+  /* World B 全站氛围：每屏按色铺一层撞色光晕，透出在图片之上、压暗之下，翻页时整页气质随珊瑚/天蓝/暮紫切换（破单调，非贴纸） */
+  .screen[data-wb] .wf-bg::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(68% 62% at 84% 4%, color-mix(in srgb, var(--wb) 62%, transparent), transparent 72%);}
 
-  /* 略开的旧木窗（Window-frame） */
-  .window-frame{position:relative;border:1px solid var(--line-strong);
-    padding:clamp(28px,4vw,56px);background:linear-gradient(180deg, rgba(8,46,66,.50), rgba(5,16,28,.30));overflow:hidden;}
-  .window-frame::before{content:"";position:absolute;inset:7px;border:1px solid var(--line);pointer-events:none;}
-  .window-frame::after{content:"";position:absolute;left:0;top:9%;bottom:9%;width:2px;
-    background:linear-gradient(180deg,transparent,var(--shallow),transparent);opacity:.7;}
+  /* 章节标记：右上角明显的 World B 大序号（编辑式页码签名，非旧式栏目 kicker） */
+  .screen[data-wb] .window-frame::before{
+    content:attr(data-idx);position:absolute;top:30px;right:46px;z-index:5;
+    font-family:"Noto Serif SC",serif;font-weight:700;font-size:26px;letter-spacing:4px;color:var(--wb);opacity:.92;}
 
-  .eyebrow{display:flex;align-items:center;gap:12px;font-size:12px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;margin-bottom:16px;}
-  .eyebrow .bar{width:34px;height:1px;background:var(--shallow);}
-  h1.title{font-family:"Noto Serif SC",serif;font-weight:700;font-size:clamp(40px,6vw,76px);line-height:1.08;color:var(--paper);letter-spacing:1px;}
-  h1.title .char{display:inline-block;will-change:filter,opacity;}
-  .subtitle{margin-top:20px;font-size:clamp(15px,1.6vw,19px);font-weight:300;color:var(--text);max-width:60ch;line-height:1.8;}
-  .mullion{height:1px;background:var(--line);margin:clamp(26px,3vw,40px) 0;}
+  /* 分隔细线：标题下方一道 World B 短规线，作结构锚 */
+  .screen[data-wb] h1.title::after{
+    content:"";display:block;width:74px;height:4px;border-radius:2px;
+    background:var(--wb);opacity:.95;margin-top:22px;}
 
-  /* 背景大字水印 + 海女（绝不前置） */
+  /* 类型强调：副文左侧 World B 短竖条，强调“类型 / 载体”块 */
+  .screen[data-wb] .subtitle{position:relative;padding-left:15px;}
+  .screen[data-wb] .subtitle::before{
+    content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:2px;
+    background:var(--wb);opacity:.8;}
+
+  /* Spine · 书脊：极简左缘进度轨，端点唯一琥珀暖点（保留） */
+  .spine{position:absolute;left:18px;top:9%;bottom:9%;width:2px;background:rgba(91,156,166,.16);z-index:4;}
+  .spine .tick{position:absolute;left:50%;transform:translateX(-50%);width:6px;height:6px;border-radius:50%;background:rgba(91,156,166,.28);transition:background .4s,transform .4s;}
+  .spine .tick.on{background:var(--shallow);transform:translateX(-50%) scale(1.35);}
+  .spine .endpoint{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 12px rgba(232,160,90,.55);}
+
+  /* ===== 固定舞台：整体 scale 适配视口，任意设备同构图（铁律3） ===== */
+  .deck{position:fixed;top:50%;left:50%;width:var(--deck-w);height:var(--deck-h);
+    transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center center;
+    overflow:hidden;z-index:1;}
+
+  /* ===== 屏区：单屏呈现 + 进入动画 ===== */
+  .screens{position:relative;height:var(--deck-h);overflow:hidden;}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;
+    opacity:0;visibility:hidden;transform:translateX(46px);pointer-events:none;
+    transition:opacity .55s ease, transform .55s ease, visibility 0s linear .55s;}
+  .screen.active{opacity:1;visibility:visible;transform:none;pointer-events:auto;z-index:2;transition:opacity .55s ease, transform .55s ease, visibility 0s;}
+  .screen.left{transform:translateX(-46px);}
+  .screen.right{transform:translateX(46px);}
+
+  /* 内容页：开放留白，无框无壁纸无角标 */
+  .window-frame{position:relative;flex:1;display:flex;flex-direction:column;min-height:0;
+    padding:66px 84px;overflow:hidden;}
+
+  /* 每页极淡底纹：取本页自己的图作模糊暗涌（静涌"底层暗涌"），不抢内容 */
   .wf-bg{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
-  .wf-watermark{position:absolute;right:-1%;top:4%;font-family:"Noto Serif SC",serif;font-weight:700;
-    font-size:clamp(150px,22vw,300px);line-height:.8;color:var(--shallow);opacity:.05;letter-spacing:.04em;white-space:nowrap;user-select:none;}
-  .wf-woman{position:absolute;right:-3%;bottom:-8%;height:118%;opacity:.08;color:var(--shallow-soft);}
-  .wf-woman svg{height:100%;width:auto;display:block;}
-  .corner{position:absolute;width:15px;height:15px;border:0 solid var(--line-strong);z-index:3;pointer-events:none;}
-  .corner.tl{top:15px;left:15px;border-top-width:1.5px;border-left-width:1.5px;}
-  .corner.tr{top:15px;right:15px;border-top-width:1.5px;border-right-width:1.5px;}
-  .corner.bl{bottom:15px;left:15px;border-bottom-width:1.5px;border-left-width:1.5px;}
-  .corner.br{bottom:15px;right:15px;border-bottom-width:1.5px;border-right-width:1.5px;}
-  .window-frame > .eyebrow,.window-frame > h1,.window-frame > .subtitle,.window-frame > .mullion,
-  .window-frame > .songs,.window-frame > .foot,.window-frame > .soon-grid,.window-frame > .links{position:relative;z-index:2;}
+  .wf-bg::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:linear-gradient(180deg,rgba(5,16,28,.40),rgba(5,16,28,.30));}
+  /* 有本屏主色的页面：压暗之上叠一层组内色温，让一整组配色在翻页时流转 */
+  .screen[data-wb] .wf-bg::after{
+    background:
+      radial-gradient(138% 112% at 8% 104%, color-mix(in srgb, var(--wb) 30%, transparent), transparent 60%),
+      radial-gradient(124% 124% at 100% 0%, color-mix(in srgb, var(--wb) 21%, transparent), transparent 62%),
+      linear-gradient(180deg, rgba(5,16,28,.30), rgba(5,16,28,.26));}
+  /* 封面 / 致谢：冷调锚点，染观察态冷色，仍是组内一员（无序号、不抢） */
+  .s01 .wf-bg::after{background:
+      radial-gradient(132% 108% at 8% 104%, color-mix(in srgb, var(--ocean) 20%, transparent), transparent 58%),
+      radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--ocean) 13%, transparent), transparent 60%),
+      linear-gradient(180deg, rgba(5,16,28,.38), rgba(5,16,28,.30));}
+  .s13 .wf-bg::after{background:
+      radial-gradient(132% 108% at 8% 104%, color-mix(in srgb, var(--deepnavy) 22%, transparent), transparent 58%),
+      radial-gradient(120% 120% at 100% 0%, color-mix(in srgb, var(--deepnavy) 15%, transparent), transparent 60%),
+      linear-gradient(180deg, rgba(5,16,28,.38), rgba(5,16,28,.30));}
+  .wf-photo{position:absolute;inset:-15%;width:130%;height:130%;object-fit:cover;
+    filter:blur(56px) brightness(.52) saturate(1.18);opacity:.36;}
 
-  /* 占位卡 */
-  .soon-grid{display:grid;gap:clamp(16px,2.4vw,26px);}
-  .soon{position:relative;border:1px solid var(--line-strong);background:linear-gradient(165deg, rgba(6,78,106,.24), rgba(5,16,28,.5));
-    padding:24px 26px;overflow:hidden;transition:transform .45s cubic-bezier(.2,.7,.2,1),border-color .45s;}
-  .soon:hover{transform:translateY(-5px);border-color:var(--shallow);}
-  .soon .num{font-family:"Noto Serif SC",serif;font-size:13px;color:var(--text-dim);letter-spacing:2px;}
-  .soon h3{font-family:"Noto Serif SC",serif;font-size:clamp(20px,2.4vw,28px);font-weight:700;color:var(--paper);margin:6px 0 8px;}
-  .soon p{font-size:14px;font-weight:300;color:var(--text);line-height:1.7;max-width:54ch;}
-  .soon .tag{display:inline-block;margin-top:14px;font-size:10px;letter-spacing:2px;text-transform:uppercase;
-    color:var(--shallow);border:1px solid var(--line-strong);padding:4px 10px;border-radius:2px;}
+  /* 标题层级（铁律1：标题不换行） */
+  h1.title{font-family:"Noto Serif SC",serif;font-weight:700;font-size:70px;line-height:1.12;
+    color:var(--paper);letter-spacing:0;white-space:nowrap;}
+  h1.title .char{display:inline-block;will-change:filter,opacity;}
+  .subtitle{margin-top:24px;font-size:20px;font-weight:300;color:var(--text);
+    max-width:min(62%,680px);line-height:1.95;}
+  .body{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;margin-top:34px;}
 
-  /* 音乐卡片 = 一扇小窗 */
-  .songs{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,34px);}
-  @media(max-width:820px){.songs{grid-template-columns:1fr;}}
-  .song{position:relative;border:1px solid var(--line-strong);background:linear-gradient(165deg, rgba(6,78,106,.32), rgba(5,16,28,.55));
-    padding:22px;overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateY(26px);
-    transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s,border-color .5s;}
-  .song.in{opacity:1;transform:none;}
-  .song::before{content:"";position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(91,156,166,.22), transparent 60%);opacity:0;transition:opacity .35s;}
-  .song:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:var(--shallow);}
-  .song:hover::before{opacity:1;}
-  .song .head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px;}
-  .song .name{font-family:"Noto Serif SC",serif;font-size:clamp(22px,2.4vw,30px);font-weight:700;color:var(--paper);}
-  .song .tag{font-size:11px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;white-space:nowrap;}
-  .song .note{font-size:14px;font-weight:300;color:var(--text);line-height:1.65;margin:8px 0 16px;max-width:42ch;}
-  .song .track{position:absolute;top:14px;right:18px;font-family:"Noto Serif SC",serif;font-size:50px;font-weight:700;line-height:1;color:var(--shallow);opacity:.09;pointer-events:none;}
-  .song .meta{display:flex;flex-wrap:wrap;gap:14px;font-size:10px;letter-spacing:1.6px;color:var(--text-dim);text-transform:uppercase;margin:2px 0 12px;}
-  .song .meta span{position:relative;}
-  .song .meta span+span::before{content:"";position:absolute;left:-8px;top:50%;width:3px;height:3px;border-radius:50%;background:var(--text-dim);transform:translateY(-50%);}
-  .viz{display:flex;align-items:flex-end;gap:3px;height:12px;margin:0 0 14px;opacity:.18;}
-  .viz i{flex:0 0 1px;background:var(--shallow);border-radius:1px;height:22%;transition:height .2s ease;}
-  .song.burst .viz i{background:var(--coral);}
-  .song.playing .viz i{animation:bounceViz 1s ease-in-out infinite;}
-  @keyframes bounceViz{0%,100%{height:22%;}50%{height:55%;}}
-  .player{position:relative;aspect-ratio:16/10;background:#04121d;border:1px solid var(--line);overflow:hidden;margin-top:auto;}
+  /* 图片通用：浮起 + 柔和投影 + 等比 contain（铁律2 不畸变），无描边无底色 */
+  .cell{position:relative;display:flex;flex-direction:column;min-height:0;background:transparent;border:0;}
+  .cell:has(.shot){justify-content:center;}
+  .cell .shot{flex:0 1 auto;max-height:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:0;}
+  .cell .shot img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;
+    border-radius:3px;box-shadow:var(--shadow),0 0 0 1px color-mix(in srgb,var(--wb) 26%, transparent);transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s;}
+  .cell figcaption{margin-top:12px;font-family:"Noto Serif SC",serif;font-size:16px;letter-spacing:.3px;color:var(--text);text-align:center;line-height:1.6;}
+
+  /* 主从非对称（s02/s04/s05/s07/s10）：一侧大主图 + 一侧两张小图，留白呼吸 */
+  .duo{display:flex;gap:56px;width:100%;flex:1;min-height:0;}
+  .duo .master{flex:1.5 1 0;min-width:0;min-height:0;display:flex;}
+  .duo .master > .cell{flex:1;min-height:0;}
+  .duo .slaves{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:38px;}
+  .duo .slaves > .cell{flex:1;justify-content:center;}
+
+  /* 悬浮放大：仅在悬停图片时放开裁剪 */
+  .window-frame.zoomable{overflow:hidden;}
+  .zoomable:has(.cell:hover),
+  .zoomable:has(.s07-left:hover),
+  .zoomable:has(.photo:hover){overflow:visible;}
+  .zoomable .cell:hover,
+  .zoomable .s07-left:hover{overflow:visible;z-index:9;}
+  .zoomable .cell .shot img,
+  .zoomable .s07-left .shot img{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s;transform-origin:center center;will-change:transform;}
+  .zoomable .cell:hover .shot img,
+  .zoomable .s07-left:hover .shot img{transform:scale(1.42);box-shadow:0 26px 60px rgba(0,0,0,.6);}
+
+  /* ===== 活动 · 并排照片（s06）：中央略大，悬停放大，等比 contain（铁律2 不畸变） ===== */
+  .activity-stage{display:flex;justify-content:center;align-items:stretch;gap:50px;flex:1;min-height:0;width:100%;flex-wrap:nowrap;}
+  .photo{position:relative;margin:0;padding:0;background:transparent;cursor:default;
+    transition:opacity .6s ease;flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;}
+  .photo.p-mid{flex:1.15 1 0;}
+  .photo img{display:block;flex:1;min-height:0;width:100%;object-fit:contain;margin:0 auto;border-radius:4px;
+    box-shadow:var(--shadow);transform-origin:center center;will-change:transform;
+    transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s;}
+  .photo figcaption{margin-top:16px;font-family:"Noto Serif SC",serif;font-size:16px;letter-spacing:.5px;color:var(--text);text-align:center;line-height:1.6;transition:color .3s;}
+  .photo:hover{z-index:9;}
+  .photo:hover img{transform:scale(1.8);box-shadow:0 28px 66px rgba(0,0,0,.55);}
+  .photo:hover figcaption{color:var(--paper);}
+
+  /* ===== s07 / s08 左竖长 + 右两图 ===== */
+  .s07-layout{display:flex;gap:56px;width:100%;flex:1;min-height:0;}
+  .s07-left{flex:0 0 34%;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center;background:transparent;border:0;}
+  .s07-left .shot{flex:0 1 auto;max-height:100%;min-height:0;display:flex;align-items:center;justify-content:center;padding:0;}
+  .s07-left .shot img{max-width:100%;max-height:100%;object-fit:contain;display:block;border-radius:3px;box-shadow:var(--shadow),0 0 0 1px color-mix(in srgb,var(--wb) 26%, transparent);}
+  .s07-left figcaption{margin-top:12px;font-family:"Noto Serif SC",serif;font-size:16px;letter-spacing:.5px;color:var(--text);text-align:center;line-height:1.6;}
+  .s07-right{flex:1;min-width:0;display:flex;flex-direction:column;gap:56px;}
+  .s07-right .cell{flex:1 1 0;min-height:0;}
+
+  /* ===== 音乐卡片（s09）：一扇小窗，无撞色，深海统一 ===== */
+  .songs{display:grid;grid-template-columns:1fr 1fr;gap:42px;width:100%;flex:1;min-height:0;align-content:stretch;}
+  .song{position:relative;background:transparent;padding:0;display:flex;flex-direction:column;justify-content:center;
+    transition:transform .5s cubic-bezier(.2,.7,.2,1);}
+  .song:hover{transform:translateY(-5px);}
+  .song::before{content:"";position:absolute;left:0;top:0;width:52px;height:3px;background:var(--wb);opacity:.9;border-radius:2px;}
+  .song .head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;}
+  .song .name{font-family:"Noto Serif SC",serif;font-size:28px;font-weight:700;color:var(--paper);}
+  .song .tag{font-size:12.5px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;white-space:nowrap;}
+  .song .track{position:absolute;top:-6px;right:4px;font-family:"Noto Serif SC",serif;font-size:64px;font-weight:700;line-height:1;color:var(--shallow);opacity:.06;pointer-events:none;}
+  .player{position:relative;aspect-ratio:16/10;background:#04121d;border:1px solid var(--line);overflow:hidden;}
   .player video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#04121d;}
-  .video-poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-    background:linear-gradient(160deg, rgba(8,46,66,.55), rgba(5,16,28,.35));cursor:pointer;transition:opacity .55s;z-index:2;}
+  .video-poster{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .55s;z-index:2;}
+  .video-poster::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(0,0,0,.42));z-index:1;}
   .video-poster.hide{opacity:0;pointer-events:none;}
-  .play-glyph{width:60px;height:60px;border-radius:50%;border:1.5px solid var(--shallow);display:flex;align-items:center;justify-content:center;color:var(--shallow-soft);transition:transform .3s,border-color .3s;}
-  .video-poster:hover .play-glyph{transform:scale(1.08);border-color:var(--paper);}
+  .video-poster .cover-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;}
+  .video-poster .play-stack{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  .play-glyph{width:60px;height:60px;border-radius:50%;border:1.5px solid rgba(245,241,232,.85);display:flex;align-items:center;justify-content:center;color:var(--paper);background:rgba(0,0,0,.35);backdrop-filter:blur(2px);transition:transform .3s,border-color .3s,background .3s;}
+  .video-poster:hover .play-glyph{transform:scale(1.08);border-color:var(--paper);background:rgba(0,0,0,.48);}
   .play-glyph svg{width:22px;height:22px;margin-left:3px;}
-  .video-poster .plabel{font-size:12px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;}
-  .song.burst{background:linear-gradient(165deg, rgba(114,106,137,.16), rgba(5,16,28,.62));border-color:rgba(210,103,90,.38);box-shadow:inset 3px 0 0 var(--coral);}
-  .song.burst::before{background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(210,103,90,.18), transparent 60%);}
-  .song.burst:hover{border-color:var(--coral);}
-  .song.burst .name{color:#F4E9E4;}
-  .song.burst .note{color:#E7D8D2;}
-  .song.burst .tag{color:rgba(210,103,90,.9);}
-  .song.burst .quote{font-family:"Noto Serif SC",serif;font-style:italic;font-size:15px;line-height:1.55;color:#E89B8E;margin:2px 0 14px;padding-left:12px;border-left:2px solid var(--coral);max-width:40ch;}
-  .foot{margin-top:clamp(24px,3vw,34px);font-size:12.5px;color:var(--text-dim);letter-spacing:.5px;line-height:1.7;}
+  .video-poster .plabel{font-size:13.5px;letter-spacing:3px;color:var(--paper);text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,.7);}
 
-  .links{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;}
-  .links a{font-size:13px;letter-spacing:.5px;color:var(--shallow-soft);text-decoration:none;border:1px solid var(--line-strong);padding:10px 16px;border-radius:2px;transition:border-color .25s,color .25s;}
-  .links a:hover{border-color:var(--amber);color:var(--amber);}
+  /* 无图屏：机制 / 要点卡（顶部细线作编辑式结构分隔，非装饰） */
+  .pcards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;width:100%;flex:1;min-height:0;align-content:stretch;}
+  .pcard{position:relative;background:transparent;padding:34px 32px;transition:transform .5s,box-shadow .5s;display:flex;flex-direction:column;justify-content:center;min-height:0;}
+  .pcard::before{content:"";position:absolute;left:28px;top:0;width:48px;height:3px;background:var(--wb);opacity:.9;}
+  .pcard:hover{transform:translateY(-4px);box-shadow:var(--shadow);}
+  .pcard .num{font-family:"Noto Serif SC",serif;font-size:14px;letter-spacing:2px;color:var(--text-dim);}
+  .pcard h3{font-family:"Noto Serif SC",serif;font-size:33px;font-weight:700;color:var(--paper);margin:8px 0 12px;}
+  .cell h3{font-family:"Noto Serif SC",serif;font-size:31px;font-weight:700;color:var(--paper);margin:8px 0 12px;}
+  .pcard p{font-size:18px;font-weight:300;color:var(--text);line-height:2.0;max-width:none;}
 
-  /* 作品画廊（真实图片，contain 不裁切） */
-  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:clamp(14px,2vw,22px);position:relative;z-index:2;}
-  .tile{position:relative;border:1px solid var(--line-strong);background:linear-gradient(165deg, rgba(6,78,106,.22), rgba(5,16,28,.5));
-    overflow:hidden;display:flex;flex-direction:column;opacity:0;transform:translateY(26px);
-    transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s,border-color .5s;}
-  .tile.in{opacity:1;transform:none;}
-  .tile::before{content:"";position:absolute;inset:0;pointer-events:none;
-    background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%), rgba(91,156,166,.20), transparent 60%);opacity:0;transition:opacity .35s;}
-  .tile:hover{transform:translateY(-5px);box-shadow:var(--shadow);border-color:var(--shallow);}
-  .tile:hover::before{opacity:1;}
-  .tile>a,.tile>a:visited{color:inherit;text-decoration:none;display:block;}
-  .tile .shot{position:relative;aspect-ratio:16/10;background:#04121d;border-bottom:1px solid var(--line);overflow:hidden;}
-  .tile .shot img{width:100%;height:100%;object-fit:contain;display:block;}
-  .tile .meta{position:relative;z-index:2;padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;}
-  .tile .cap{font-family:"Noto Serif SC",serif;font-size:16px;font-weight:600;color:var(--paper);line-height:1.4;}
-  .tile .desc{font-size:12.5px;font-weight:300;color:var(--text);line-height:1.6;}
-  .tile .go{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--shallow);margin-top:2px;}
+  /* s02 主页图横幅：等比缩放，绝不锁宽锁高导致畸变 */
+  .banner-cell{display:block;width:100%;margin-bottom:18px;}
+  .banner-cell img{display:block;max-width:100%;max-height:150px;width:auto;height:auto;margin:0 auto;
+    border-radius:5px;box-shadow:var(--shadow),0 0 0 1px color-mix(in srgb,var(--wb) 26%, transparent);}
+  .banner-cell figcaption{margin-top:12px;font-family:"Noto Serif SC",serif;font-size:16px;letter-spacing:.5px;color:var(--text);text-align:center;line-height:1.6;}
 
-  /* 无图屏：机制 / 要点卡 */
-  .pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:clamp(14px,2vw,22px);position:relative;z-index:2;}
-  .pcard{position:relative;border:1px solid var(--line-strong);background:linear-gradient(165deg, rgba(6,78,106,.20), rgba(5,16,28,.52));
-    padding:22px 24px;opacity:0;transform:translateY(24px);transition:transform .5s cubic-bezier(.2,.7,.2,1),border-color .5s;}
-  .pcard.in{opacity:1;transform:none;}
-  .pcard:hover{border-color:var(--shallow);}
-  .pcard .num{font-family:"Noto Serif SC",serif;font-size:12px;letter-spacing:2px;color:var(--text-dim);}
-  .pcard h3{font-family:"Noto Serif SC",serif;font-size:clamp(18px,2vw,24px);font-weight:700;color:var(--paper);margin:6px 0 8px;}
-  .pcard p{font-size:13.5px;font-weight:300;color:var(--text);line-height:1.7;}
-  .pcard.mech{border-color:rgba(210,103,90,.34);background:linear-gradient(165deg, rgba(114,106,137,.14), rgba(5,16,28,.6));}
-  .pcard.mech h3{color:#F0E4DE;}
-  .pcard.mech p{color:#D9C9C3;}
+  /* === s03 二十而已 独立播放页 === */
+  .twenty-body{align-items:center;justify-content:center;}
+  .twenty-player{max-width:min(880px,92%);width:100%;aspect-ratio:16/9;margin:0 auto;}
 
-  @media(max-width:720px){
-    .stage{grid-template-columns:64px 1fr;}
-    .spine .kicker,.spine .cap,.spine .scale{display:none;}
-    .nav a{font-size:10px;}
+  /* === s10 笔搭子 intro 卡 + 链接 === */
+  .intro-card{justify-content:center;padding:40px 46px;}
+  .intro-card .num{font-size:14px;letter-spacing:2px;color:var(--text-dim);}
+  .intro-card h3{font-family:"Noto Serif SC",serif;font-size:40px;font-weight:700;color:var(--paper);margin:14px 0 20px;}
+  .intro-card p{font-size:18.5px;font-weight:300;color:var(--text);line-height:2.0;max-width:none;}
+  .card-link{display:inline-block;margin-top:30px;font-size:16px;letter-spacing:.5px;color:var(--amber);text-decoration:none;border:1px solid var(--line);padding:9px 15px;border-radius:2px;transition:border-color .25s,color .25s;align-self:flex-start;}
+  .card-link:hover{border-color:var(--amber);}
+
+  /* === s11 外链 CTA 条 === */
+  .cta-bar{display:flex;width:100%;margin-top:26px;}
+  .cta-bar a{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+    padding:15px 20px;border:1px solid var(--line);border-radius:2px;background:transparent;
+    font-size:16.5px;letter-spacing:1px;color:var(--shallow-soft);text-decoration:none;
+    transition:border-color .25s,color .25s,transform .3s;}
+  .cta-bar a:hover{border-color:var(--amber);color:var(--amber);transform:translateY(-3px);}
+
+  /* === s10/s11 master 卡高度 === */
+  .s10 .master > .cell, .s11 .master > .cell{height:100%;}
+
+  /* === s10 笔搭子：用真实产品截图（用户提供的 biedazi-review.png） === */
+  .bidazi-real{justify-content:center;}
+  .bidazi-real .shot{background:#FAF9F6;padding:14px 18px;border-radius:4px;
+    box-shadow:var(--shadow),0 0 0 1px rgba(255,255,255,.06);}
+  .bidazi-real .shot img{box-shadow:none;}
+
+  /* === s11 PLESHOSE：不用命运卡，把 taste 作为设计要素融进页面（墨黑·朱砂·契约体） === */
+  .pleshose-editorial{justify-content:center;align-items:center;padding:0;}
+  .pe-scene{position:relative;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;
+    padding:54px 58px;background:linear-gradient(160deg,#120d0a 0%,#0a0705 100%);
+    border:1px solid rgba(194,69,47,.35);border-radius:4px;overflow:hidden;
+    box-shadow:var(--shadow),0 0 40px rgba(0,0,0,.45);}
+  .pe-scene::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:rgba(194,69,47,.75);}
+  .pe-scene::after{content:"命册";position:absolute;right:32px;bottom:26px;font-family:"Noto Serif SC",serif;font-size:96px;font-weight:700;color:rgba(232,208,180,.04);letter-spacing:12px;pointer-events:none;}
+  .pe-kicker{font-size:14px;letter-spacing:3.5px;color:#a67e6e;text-transform:uppercase;margin-bottom:24px;}
+  .pe-title{font-family:"Noto Serif SC",serif;font-size:46px;font-weight:700;line-height:1.22;color:#e8d8c4;letter-spacing:1px;margin-bottom:22px;}
+  .pe-rule{width:48px;height:2px;background:#C2452F;margin-bottom:26px;}
+  .pe-body{font-size:18.5px;line-height:2.0;color:#c3afa0;max-width:54ch;}
+  .pe-body p{word-break:keep-all;}
+  .pe-body p{margin:0 0 14px;}
+  .pe-body p:last-child{margin-bottom:0;}
+  .pe-seal{position:absolute;top:28px;right:32px;width:42px;height:42px;border-radius:50%;border:1.5px solid rgba(194,69,47,.65);color:#E0785F;display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;font-size:20px;font-weight:700;background:rgba(194,69,47,.08);}
+
+  /* s10/s11 右侧三栏：intro 卡占更多高度，其余两行均分 */
+  .s10 .slaves, .s11 .slaves{gap:22px;}
+  .s10 .slaves > .cell, .s11 .slaves > .cell{flex:0.85 1 0;min-height:0;}
+  .s10 .slaves > .cell.intro-card, .s11 .slaves > .cell.intro-card{flex:1.85 1 0;}
+
+  /* === s13 致谢页 === */
+  .thanks{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;z-index:2;padding:40px;}
+  .thanks .title{font-size:72px;}
+  .thanks-links{position:absolute;right:44px;bottom:38px;display:flex;flex-direction:column;gap:10px;align-items:flex-end;z-index:3;}
+  .thanks-links a{font-size:15.5px;letter-spacing:.5px;color:var(--shallow-soft);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px;transition:color .25s,border-color .25s;}
+  .thanks-links a:hover{color:var(--amber);border-color:var(--amber);}
+
+  /* 封面（s01）：杂志封面式 —— 左大标题、底部三栏目录 */
+  .s01 .window-frame{position:relative;overflow:hidden;justify-content:flex-start;padding:104px 116px 92px;}
+  .s01 .wf-bg{opacity:1;}
+  .s01-hero{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;width:100%;position:relative;z-index:2;padding:0 0 60px;}
+  .s01-head{max-width:80%;}
+  .s01 .title{font-size:96px;line-height:1.02;letter-spacing:1px;color:var(--paper);}
+  .s01 .cover-sub{font-size:14.5px;letter-spacing:16px;color:var(--shallow-soft);margin-top:30px;text-transform:uppercase;}
+  .s01-depts{display:grid;grid-template-columns:repeat(3,1fr);gap:84px;width:100%;margin-top:auto;padding-top:44px;border-top:1px solid var(--line);}
+  .s01-dept{position:relative;padding:30px 0 0;cursor:pointer;transition:transform .3s;}
+  .s01-dept:hover{transform:translateY(-3px);}
+  .s01-dept .num{font-size:12px;letter-spacing:2.5px;color:var(--text-dim);text-transform:uppercase;margin-bottom:14px;}
+  .s01-dept h3{font-family:"Noto Serif SC",serif;font-size:29px;font-weight:700;color:var(--paper);margin-bottom:10px;transition:color .25s;}
+  .s01-dept:hover h3{color:var(--shallow);}
+  .s01-dept p{font-size:16px;font-weight:300;color:var(--text);line-height:1.9;max-width:30ch;}
+  .go-hint{display:inline-block;margin-top:14px;font-family:"Noto Sans SC",sans-serif;font-size:13px;letter-spacing:2px;
+    color:var(--text-dim);opacity:.45;transition:opacity .25s,color .25s;}
+  .s01-dept:hover .go-hint{opacity:1;color:var(--shallow);}
+
+  /* === 进入编排：title(blur) → subtitle → body，失败安全 === */
+  @keyframes rise{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+  .screen.active .window-frame.enter > .subtitle{animation:rise .6s ease both .10s;}
+  .screen.active .window-frame.enter > .body{animation:rise .6s ease both .18s;}
+  .screen.active .window-frame.enter > .thanks{animation:rise .7s ease both .08s;}
+  @media(prefers-reduced-motion:reduce){
+    .screen.active .window-frame.enter > *{animation:none !important;}
   }
 </style>
 </head>
 <body>
-<svg class="silk" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
-  <g fill="none" stroke="rgba(91,156,166,.16)" stroke-width="1">
-    <path d="M-20 120 C 360 60, 1080 220, 1460 140"/>
-    <path d="M-20 760 C 420 700, 980 860, 1460 780"/>
-    <path d="M120 -20 C 180 320, 60 600, 200 920"/>
-    <path d="M1320 -20 C 1260 340, 1380 640, 1240 920"/>
-  </g>
-</svg>
-<div class="motes" aria-hidden="true">
-  <i style="left:12%;top:30%;width:3px;height:3px;animation-duration:14s;"></i>
-  <i style="left:28%;top:70%;width:2px;height:2px;animation-duration:18s;animation-delay:3s;"></i>
-  <i style="left:46%;top:18%;width:4px;height:4px;animation-duration:22s;animation-delay:1s;"></i>
-  <i style="left:63%;top:55%;width:2px;height:2px;animation-duration:16s;animation-delay:5s;"></i>
-  <i style="left:78%;top:38%;width:3px;height:3px;animation-duration:20s;animation-delay:2s;"></i>
-  <i style="left:88%;top:78%;width:2px;height:2px;animation-duration:15s;animation-delay:4s;"></i>
-</div>
-
-<div class="stage">
-  <!-- 书脊 + 分区导航 -->
-  <aside class="spine">
-    <div class="kicker">PORTFOLIO</div>
-    <div class="scale"></div>
-    <nav class="nav" id="nav">
-      <a href="#s01" data-i="01">序</a>
-      <a href="#s02" data-i="02">视频</a>
-      <a href="#s03" data-i="03">小红书</a>
-      <a href="#s04" data-i="04">教学</a>
-      <a href="#s05" data-i="05">活动</a>
-      <a href="#s06" data-i="06">童心</a>
-      <a href="#s07" data-i="07">读书</a>
-      <a href="#s08" data-i="08">音乐</a>
-      <a href="#s09" data-i="09">笔搭子</a>
-      <a href="#s10" data-i="10">PLESHOSE</a>
-      <a href="#s11" data-i="11">AI</a>
-      <a href="#s12" data-i="12">联系</a>
-    </nav>
-    <div class="cap">作品集 · REN HAOTIAN</div>
-    <div class="dot"></div>
-  </aside>
-
-  <main class="main">
+<div class="grain"></div>
+<div class="deck">
+  <div class="spine"></div>
+  <div class="screens">
 
     <!-- 01 序 -->
-    <section class="screen" id="s01">
-      <div class="window-frame">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="eyebrow"><span class="bar"></span>01 — 序</div>
-        <h1 class="title blur-title">静水流深，作品自述</h1>
-        <p class="subtitle">都在下面。从左脊挑一个，或往下翻。</p>
-        <div class="mullion"></div>
-        <div class="soon-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
-          <div class="soon"><div class="num">心理 · 教育</div><h3>教学 / 活动 / 童心</h3><p>从中学心理课堂到绘本疗愈，把“被看见”做成可参与的事。</p><span class="tag">即将上线</span></div>
-          <div class="soon"><div class="num">内容 · 新媒体</div><h3>视频 / 小红书 / 读书</h3><p>40 万+ 播放背后，是对叙事节奏的较真。</p><span class="tag">即将上线</span></div>
-          <div class="num" style="color:var(--amber)">AI 与产品</div><h3 style="color:var(--paper)">笔搭子 / PLESHOSE</h3><p>从 0 到 1 的两个产品，一个陪你写，一个陪你怕。</p><span class="tag" style="color:var(--amber);border-color:rgba(232,160,90,.4)">可预览</span>
+    <section class="screen s01" id="s01">
+      <div class="window-frame zoomable">
+        <div class="wf-bg" aria-hidden="true"><img class="wf-photo" src="assets/bg/s01.jpg" alt=""></div>
+        <div class="s01-hero">
+          <div class="s01-head">
+            <h1 class="title blur-title">个人作品集</h1>
+            <p class="subtitle cover-sub">PORTFOLIO</p>
+          </div>
+          <div class="s01-depts">
+            <div class="s01-dept" data-go="4" role="button" tabindex="0">
+              <div class="num">心理 · 教育</div>
+              <h3>教学 / 活动 / 疗愈</h3>
+              <p>心理课堂、校园活动、绘本疗愈。</p>
+              <span class="go-hint">查看 05 →</span>
+            </div>
+            <div class="s01-dept" data-go="1" role="button" tabindex="0">
+              <div class="num">内容 · 新媒体</div>
+              <h3>视频 / 小红书 / 读书</h3>
+              <p>B 站、小红书、直播与读书笔记。</p>
+              <span class="go-hint">查看 02 →</span>
+            </div>
+            <div class="s01-dept" data-go="9" role="button" tabindex="0">
+              <div class="num">产品 · 工具</div>
+              <h3>笔搭子 / PLESHOSE</h3>
+              <p>AI 文本解读工具与文字微恐邮件游戏。</p>
+              <span class="go-hint">查看 10 →</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 02 视频 -->
-    <section class="screen" id="s02">
-      <div class="window-frame">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="eyebrow"><span class="bar"></span>02 — 视频</div>
-        <h1 class="title blur-title">镜头里的情绪</h1>
-        <p class="subtitle">B 站累计 40 万+ 播放，10 支过万。脚本到剪辑全流程自主完成。</p>
-        <div class="mullion"></div>
-        <div class="gallery">
-          <article class="tile" data-in><a href="https://space.bilibili.com/398586729" target="_blank" rel="noopener">
-            <div class="shot"><img src="assets/image17.png" alt="视频作品"></div>
-            <div class="meta"><span class="cap">《嘉宾》— 感谢你特别邀请，来控诉我的罪名</span><span class="go">B 站 ↗</span></div>
-          </a></article>
-          <article class="tile" data-in><a href="https://space.bilibili.com/398586729" target="_blank" rel="noopener">
-            <div class="shot"><img src="assets/image19.png" alt="视频作品"></div>
-            <div class="meta"><span class="cap">《像我这样的人》— 会不会有人心疼</span><span class="go">B 站 ↗</span></div>
-          </a></article>
-          <article class="tile" data-in><a href="https://space.bilibili.com/398586729" target="_blank" rel="noopener">
-            <div class="shot"><img src="assets/image20.png" alt="视频作品"></div>
-            <div class="meta"><span class="cap">个人主页 · 拟态型满足感极意</span><span class="go">B 站 ↗</span></div>
-          </a></article>
+    <!-- 02 视频 · BiliBili -->
+    <section class="screen" id="s02" data-wb="coral" data-idx="02">
+      <div class="window-frame zoomable">
+        <div class="wf-bg" aria-hidden="true"><img class="wf-photo" src="assets/bg/s02.jpg" alt=""></div>
+        <h1 class="title blur-title">BiliBili内容创作</h1>
+        <p class="subtitle">账号「拟态型满足感极意」· 累计 40 万+ 播放，10 支单条过万。</p>
+        <div class="body">
+          <div class="duo">
+            <div class="master">
+              <a class="cell" href="https://space.bilibili.com/398586729" target="_blank" rel="noopener">
+                <div class="shot"><img src="assets/video-account.jpg" alt="BiliBili视频账号主页 · 拟态型满足感极意"></div>
+                <figcaption>视频账号主页 · 拟态型满足感极意</figcaption>
+              </a>
+            </div>
+            <div class="slaves">
+              <a class="cell" href="https://space.bilibili.com/398586729" target="_blank" rel="noopener">
+                <div class="shot"><img src="assets/image21.png" alt="视频《嘉宾》"></div>
+                <figcaption>《嘉宾》 · 8.7 万播放</figcaption>
+              </a>
+              <a class="cell" href="https://space.bilibili.com/398586729" target="_blank" rel="noopener">
+                <div class="shot"><img src="assets/image20.png" alt="视频《像我这样的人》"></div>
+                <figcaption>《像我这样的人》 · 10.3 万播放</figcaption>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 03 小红书 -->
-    <section class="screen" id="s03">
+    <!-- 03 影像 · 《二十而已，我正要长大》 -->
+    <section class="screen" id="s03" data-wb="sky" data-idx="03">
       <div class="window-frame">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="eyebrow"><span class="bar"></span>03 — 小红书</div>
-        <h1 class="title blur-title">短句，钩住注意力</h1>
-        <p class="subtitle">「二十一世纪新锐文盲」——分享感受，交流体会。</p>
-        <div class="mullion"></div>
-        <div class="gallery">
-          <article class="tile" data-in><a href="https://www.xiaohongshu.com/user/profile/67c10888000000000d00a9bb" target="_blank" rel="noopener">
-            <div class="shot"><img src="assets/image22.png" alt="小红书封面"></div>
-            <div class="meta"><span class="cap">封面 · 瑞士极简风</span><span class="go">小红书 ↗</span></div>
-          </a></article>
-          <article class="tile" data-in><a href="https://www.xiaohongshu.com/user/profile/67c10888000000000d00a9bb" target="_blank" rel="noopener">
-            <div class="shot"><img src="assets/image23.png" alt="小红书封面"></div>
-            <div class="meta"><span class="cap">选题 · 钩子式标题</span><span class="go">小红书 ↗</span></div>
-          </a></article>
-          <article class="tile" data-in><a href="https://www.xiaohongshu.com/user/profile/67c10888000000000d00a9bb" target="_blank" rel="noopener">
-            <div class="shot"><img src="assets/image24.png" alt="小红书封面"></div>
-            <div class="meta"><span class="cap">账号 · 二十一世纪新锐文盲</span><span class="go">小红书 ↗</span></div>
-          </a></article>
+        <div class="wf-bg" aria-hidden="true"><img class="wf-photo" src="assets/bg/twenty.jpg" alt=""></div>
+        <h1 class="title blur-title">二十而已，我正要长大</h1>
+        <p class="subtitle">一支关于成长的心理科普短片。</p>
+        <div class="body twenty-body">
+          <div class="player twenty-player">
+            <video src="media/twenty.mp4" poster="assets/image17.png" controls preload="none" playsinline></video>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 04 教学 -->
-    <section class="screen" id="s04">
-      <div class="window-frame">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="eyebrow"><span class="bar"></span>04 — 教学</div>
-        <h1 class="title blur-title">把心理课，上成被需要的课</h1>
-        <p class="subtitle">关注青少年心理需要，用孩子最直观好懂的视听语言进行内容表达。</p>
-        <div class="mullion"></div>
-        <div class="gallery">
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image25.png" alt="教学课件"></div>
-            <div class="meta"><span class="cap">课件 · 视听语言</span><span class="desc">用孩子最直观好懂的方式讲心理。</span></div>
-          </article>
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image26.png" alt="教学课件"></div>
-            <div class="meta"><span class="cap">团辅 · 自我认同</span><span class="desc">主题团辅方案的设计与带组。</span></div>
-          </article>
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image27.png" alt="教学课件"></div>
-            <div class="meta"><span class="cap">个案 · 学业焦虑</span><span class="desc">个体辅导里的倾听与回应。</span></div>
-          </article>
+    <!-- 04 小红书 -->
+    <section class="screen" id="s04" data-wb="violet" data-idx="04">
+      <div class="window-frame zoomable">
+        <div class="wf-bg" aria-hidden="true"><img class="wf-photo" src="assets/bg/s03.jpg" alt=""></div>
+        <h1 class="title blur-title">小红书 · 二十一世纪新锐文盲</h1>
+        <p class="subtitle">用长文写心理、电影与童书。不追流量，只追真问题。</p>
+        <div class="body">
+          <div class="duo">
+            <div class="master">
+              <a class="cell" href="https://www.xiaohongshu.com/explore/6a8d8822000000002a038ede?xsec_token=ABpXCbbSO3JStzGlXcI4ddq6QGr3Y2FvT96MbWi6vkuXk=&amp;xsec_source=pc_user" target="_blank" rel="noopener">
+                <div class="shot"><img src="assets/image42.png" alt="小红书《听说这个网页能实现一切愿望》笔记"></div>
+                <figcaption>听说这个网页能实现一切愿望</figcaption>
+              </a>
+            </div>
+            <div class="slaves">
+              <a class="cell" href="https://www.xiaohongshu.com/explore/6a0accef00000000080020f1?xsec_token=ABqR5ELMCzWQ7UaD2ksxrzViCsOFAz7Mv7ae_PLziNbhw=&amp;xsec_source=pc_user" target="_blank" rel="noopener">
+                <div class="shot"><img src="assets/image23.png" alt="小红书《青铜葵花》笔记封面"></div>
+                <figcaption>为什么学会声嘶力竭是童年必修课？</figcaption>
+              </a>
+              <a class="cell" href="https://www.xiaohongshu.com/explore/6a6cdf6f0000000033037844?xsec_token=ABWlI_QWDZr4dKQEZApxHvNWMV793BtFMMXeLugT52NNw=&amp;xsec_source=pc_user" target="_blank" rel="noopener">
+                <div class="shot"><img src="assets/image22.png" alt="小红书《痴迷》笔记封面"></div>
+                <figcaption>夺舍 Nikki 并非邪灵，而是 Bear 的价值条件</figcaption>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 05 活动 -->
-    <section class="screen" id="s05">
-      <div class="window-frame">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="eyebrow"><span class="bar"></span>05 — 活动</div>
-        <h1 class="title blur-title">让人愿意走过来</h1>
-        <p class="subtitle">从心理知识密室逃脱到校级户外拓展，策划、现场、复盘一条龙。</p>
-        <div class="mullion"></div>
-        <div class="gallery">
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image28.png" alt="活动策划"></div>
-            <div class="meta"><span class="cap">策划 · 知识密室</span><span class="desc">把心理知识做成可参与的游戏。</span></div>
-          </article>
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image29.png" alt="活动策划"></div>
-            <div class="meta"><span class="cap">现场 · 协调</span><span class="desc">从流程到人员的落地执行。</span></div>
-          </article>
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image30.png" alt="活动策划"></div>
-            <div class="meta"><span class="cap">复盘 · 通讯</span><span class="desc">活动后的反馈与记录。</span></div>
-          </article>
+    <!-- 05 教学 -->
+    <section class="screen" id="s05" data-wb="ocean" data-idx="05">
+      <div class="window-frame zoomable">
+        <div class="wf-bg" aria-hidden="true"><img class="wf-photo" src="assets/bg/s04.jpg" alt=""></div>
+        <h1 class="title blur-title">心理课件 · 中学课堂与团辅</h1>
+        <p class="subtitle">友谊、自我认同、人际交往。用孩子直观好懂的视听语言讲心理。</p>
+        <div class="body">
+          <div class="duo">
+            <div class="master">
+              <figure class="cell"><div class="shot"><img src="assets/image25.png" alt="友谊黄牌课件"></div><figcaption>友谊黄牌：人际交往的边界</figcaption></figure>
+            </div>
+            <div class="slaves">
+              <figure class="cell"><div class="shot"><img src="assets/image26.png" alt="动物身份证课件"></div><figcaption>动物身份证：认识自我与同伴</figcaption></figure>
+              <figure class="cell"><div class="shot"><img src="assets/image27.png" alt="友谊动物农场课件"></div><figcaption>友谊动物农场：社交技能主题</figcaption></figure>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 06 童心 -->
-    <section class="screen" id="s06">
-      <div class="window-frame">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="eyebrow"><span class="bar"></span>06 — 童心</div>
-        <h1 class="title blur-title">蹲下来，才看得见</h1>
-        <p class="subtitle">绘本疗愈与儿童视角的创作，是另一种形式的“心理咨询”。</p>
-        <div class="mullion"></div>
-        <div class="gallery">
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image32.png" alt="童心童绘"></div>
-            <div class="meta"><span class="cap">绘本 · 疗愈</span><span class="desc">用绘本搭建表达的安全空间。</span></div>
-          </article>
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image33.png" alt="童心童绘"></div>
-            <div class="meta"><span class="cap">漫画 · 大赛评委</span><span class="desc">担任中小学心理漫画大赛评委。</span></div>
-          </article>
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image34.jpg" alt="童心童绘"></div>
-            <div class="meta"><span class="cap">工坊 · 建设</span><span class="desc">参与绘本疗愈工坊的建设。</span></div>
-          </article>
+    <!-- 06 活动 -->
+    <section class="screen act-screen" id="s06" data-wb="sage" data-idx="06">
+      <div class="window-frame zoomable">
+        <h1 class="title blur-title">心理活动 · 策划与执行</h1>
+        <p class="subtitle">南师心灵家园系列活动，从推文到现场落地。</p>
+        <div class="body">
+          <div class="activity-stage">
+            <figure class="photo p-left"><img src="assets/image29.png" alt="我想听你说 我怀念的 活动推文"><figcaption>2019.09 · 我想听你说：我怀念的</figcaption></figure>
+            <figure class="photo p-mid"><img src="assets/image28.png" alt="Be With You 解密越野活动推文"><figcaption>2019.11 · Be With You：解密 &amp; 越野</figcaption></figure>
+            <figure class="photo p-right"><img src="assets/image30.png" alt="逆境携行诗歌微电影大赛活动推文"><figcaption>2020.05 · “逆境携行，你我同心”诗歌微电影大赛</figcaption></figure>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 07 读书 -->
-    <section class="screen" id="s07">
-      <div class="window-frame">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="eyebrow"><span class="bar"></span>07 — 读书</div>
-        <h1 class="title blur-title">在经典里，照见自己</h1>
-        <p class="subtitle">《个人形成论》《存在主义心理治疗》——读书直播里的逐句解读。</p>
-        <div class="mullion"></div>
-        <div class="gallery">
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image35.jpg" alt="读书直播"></div>
-            <div class="meta"><span class="cap">直播 · 共读</span><span class="desc">和观众一同阅读、推荐、解读。</span></div>
-          </article>
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image36.jpg" alt="读书直播"></div>
-            <div class="meta"><span class="cap">笔记 · 经典</span><span class="desc">心理学经典的逐句解读。</span></div>
-          </article>
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image37.jpeg" alt="读书直播"></div>
-            <div class="meta"><span class="cap">批注 · 个人</span><span class="desc">在书页边写自己的理解。</span></div>
-          </article>
-          <article class="tile" data-in>
-            <div class="shot"><img src="assets/image40.png" alt="读书直播"></div>
-            <div class="meta"><span class="cap">选书 · 推荐</span><span class="desc">长期读写习惯里挑出的书。</span></div>
-          </article>
+    <!-- 07 童心 -->
+    <section class="screen" id="s07" data-wb="teal" data-idx="07">
+      <div class="window-frame zoomable">
+        <div class="wf-bg" aria-hidden="true"><img class="wf-photo" src="assets/bg/s06.jpg" alt=""></div>
+        <h1 class="title blur-title">童心与绘本 · 疗愈与表达</h1>
+        <p class="subtitle">参与绘本工作坊活动，担任心理漫画比赛评委。</p>
+        <div class="body">
+          <div class="duo">
+            <div class="master">
+              <figure class="cell"><div class="shot"><img src="assets/image34.jpg" alt="绘本疗愈工作坊现场"></div><figcaption>绘本疗愈工作坊现场 · 国家重点课题</figcaption></figure>
+            </div>
+            <div class="slaves">
+              <figure class="cell"><div class="shot"><img src="assets/image32.png" alt="蓝蓝 小怪兽绘本"></div><figcaption>蓝蓝：一只陪你哭的小怪兽</figcaption></figure>
+              <figure class="cell"><div class="shot"><img src="assets/image33.png" alt="走上讲台 绘本"></div><figcaption>走上讲台：一个关于勇气的故事</figcaption></figure>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 08 音乐 · Suno（完整落地） -->
-    <section class="screen" id="s08">
-      <div class="window-frame">
-        <div class="wf-bg" aria-hidden="true">
-          <div class="wf-watermark">暗涌</div>
-          <div class="wf-woman"><svg viewBox="0 0 200 600" fill="currentColor" aria-hidden="true"><path d="M100 38c-16 0-28 12-28 28 0 10 4 18 10 24-22 6-38 22-38 44 0 14 6 24 14 30l-26 382c-2 30 12 40 28 40 14 0 22-10 22-28l18-300 18 300c0 18 8 28 22 28 16 0 30-10 28-40l-26-382c8-6 14-16 14-30 0-22-16-38-38-44 6-6 10-14 10-24 0-16-12-28-28-28z"/></svg></div>
+    <!-- 08 读书 -->
+    <section class="screen" id="s08" data-wb="pale" data-idx="08">
+      <div class="window-frame zoomable">
+        <div class="wf-bg" aria-hidden="true"><img class="wf-photo" src="assets/bg/s07.jpg" alt=""></div>
+        <h1 class="title blur-title">读书、直播与写作</h1>
+        <p class="subtitle">微信读书笔记、BiliBili读书直播、原创文章。读别人的书，也写自己的句子。</p>
+        <div class="body">
+          <div class="s07-layout">
+            <figure class="s07-left">
+              <div class="shot"><img src="assets/image35.jpg" alt="微信读书笔记"></div>
+              <figcaption>微信读书笔记 · 划线、批注、重写</figcaption>
+            </figure>
+            <div class="s07-right">
+              <figure class="cell">
+                <div class="shot"><img src="assets/image40.png" alt="BiliBili读书直播"></div>
+                <figcaption>读书直播 · 无人读书，有人杂谈</figcaption>
+              </figure>
+                <figure class="cell">
+                <div class="shot"><img src="assets/image43.png" alt="原创文章"></div>
+                <figcaption>日常写作训练</figcaption>
+              </figure>
+            </div>
+          </div>
         </div>
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="eyebrow"><span class="bar"></span>08 — 音乐 · Suno</div>
-        <h1 class="title blur-title" id="music-title">两首歌，两种暗涌</h1>
-        <p class="subtitle">音乐和文字一样，是我处理那些“说不出口”的方式。两首都还是草稿——先给 Suno 我的情绪和初稿，再一遍遍完善提示词。</p>
-        <div class="mullion"></div>
-        <div class="songs">
-          <article class="song" data-song>
-            <div class="track">01</div>
-            <div class="head"><span class="name">Be Mum</span><span class="tag">Suno · 草稿</span></div>
-            <div class="meta"><span>我给初稿</span><span>提示词迭代</span><span>草稿 v2</span></div>
-            <div class="viz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <p class="note">先给 Suno 我的情绪和初稿，再一遍遍完善提示词。“我不是太阳，也不是水，我是那个一直没走的人”——是磨到后来的样子。</p>
-            <div class="player">
-              <video src="media/be-mum.mp4" preload="none" playsinline></video>
-              <div class="video-poster" data-poster>
-                <div class="play-glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
-                <div class="plabel">Be Mum · 点击播放</div>
+      </div>
+    </section>
+
+    <!-- 09 音乐 · Suno -->
+    <section class="screen" id="s09" data-wb="sky" data-idx="09">
+      <div class="window-frame">
+        <div class="wf-bg" aria-hidden="true"><img class="wf-photo" src="assets/bg/s04.jpg" alt=""></div>
+        <h1 class="title blur-title" id="music-title">AI音乐</h1>
+        <p class="subtitle">音乐和文字一样，是我处理那些“说不出口”的方式。</p>
+        <div class="body">
+          <div class="songs">
+            <article class="song">
+              <div class="track">01</div>
+              <div class="head"><span class="name">Be Mum</span><span class="tag">Suno · 草稿</span></div>
+              <div class="player">
+                <video src="media/be-mum.mp4" preload="none" playsinline poster="assets/be-mum-cover.png"></video>
+                <div class="video-poster" data-poster>
+                  <img class="cover-art" src="assets/be-mum-cover.png" alt="Be Mum 封面">
+                  <div class="play-stack">
+                    <div class="play-glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+                    <div class="plabel">点击播放</div>
+                  </div>
+                </div>
+              </div>
+            </article>
+            <article class="song">
+              <div class="track">02</div>
+              <div class="head"><span class="name">Fish Tears</span><span class="tag">Suno · 草稿</span></div>
+              <div class="player">
+                <video src="media/fish-tears.mp4" preload="none" playsinline poster="assets/fish-tears-cover.png"></video>
+                <div class="video-poster" data-poster>
+                  <img class="cover-art" src="assets/fish-tears-cover.png" alt="Fish Tears 封面">
+                  <div class="play-stack">
+                    <div class="play-glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
+                    <div class="plabel">点击播放</div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 笔搭子 -->
+    <section class="screen" id="s10" data-wb="deepnavy" data-idx="10">
+      <div class="window-frame">
+        <h1 class="title blur-title">文本解读网站项目实践</h1>
+        <p class="subtitle">vibecoding 独立开发的文本解读与写作陪伴工具。</p>
+        <div class="body">
+          <div class="duo">
+            <div class="master">
+              <figure class="cell bidazi-real">
+                <div class="shot"><img src="media/biedazi-review.jpg" alt="笔搭子 AI 解读分享卡"></div>
+                <figcaption>笔搭子 AI 解读分享卡 · 真实产品界面</figcaption>
+              </figure>
+            </div>
+            <div class="slaves">
+              <div class="cell intro-card">
+                <div class="num">产品 · bidazi.cloud</div>
+                <h3>笔搭子</h3>
+                <p>把一段文字读进去，给出它在说什么、像谁的风格、可以往哪走；再做相似作者匹配，陪你一起写。</p>
+                <a class="card-link" href="https://bidazi.cloud" target="_blank" rel="noopener">访问 bidazi.cloud ↗</a>
+              </div>
+              <div class="cell"><div class="num">功能 01</div><h3>文本解读</h3><p>读进去一段文字，给出它的主旨、风格与可延展方向。</p></div>
+              <div class="cell"><div class="num">功能 02</div><h3>相似作者匹配</h3><p>从 DNA 蒸馏到层次网络标签化，再映射到文本向量。</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 PLESHOSE -->
+    <section class="screen" id="s11" data-wb="coral" data-idx="11">
+      <div class="window-frame">
+        <h1 class="title blur-title">PLESHOSE · 文字微恐邮件游戏</h1>
+        <p class="subtitle">一个线上的文字游戏：你许下愿望，抽一张命运卡，之后七天陆续收到邮件，看它如何以最糟方式成真。</p>
+        <div class="body">
+          <div class="duo">
+            <div class="master">
+              <div class="cell pleshose-editorial">
+                <div class="pe-scene">
+                  <div class="pe-kicker">PLESHOSE · 活物契约</div>
+                  <div class="pe-title">愿望必现，<br>但以最糟方式兑现。</div>
+                  <div class="pe-rule"></div>
+                  <div class="pe-body">
+                    <p>你写下愿望，抽一张命运卡，之后七天、每天凌晨三点，邮件如约抵达。<br>愿望会先成真，代价再逐日渗出。</p>
+                    <p>恐怖不是惊吓，而是“成了”之后被有意志的契约体凝视。</p>
+                  </div>
+                  <div class="pe-seal">契</div>
+                </div>
               </div>
             </div>
-          </article>
-          <article class="song burst" data-song>
-            <div class="track">02</div>
-            <div class="head"><span class="name">Fish Tears</span><span class="tag">Suno · 草稿</span></div>
-            <div class="meta"><span>我给初稿</span><span>提示词迭代</span><span>草稿 v2</span></div>
-            <div class="viz" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <p class="quote">想用一张网把她留在视线里，她却从我的眼睛里，流成了一条河。</p>
-            <p class="note">从我的初稿开始，顺着“从眼里流走”的感觉往下磨，把它做成一整条“想留住、却流成河”的线索。</p>
-            <div class="player">
-              <video src="media/fish-tears.mp4" preload="none" playsinline></video>
-              <div class="video-poster" data-poster>
-                <div class="play-glyph"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div>
-                <div class="plabel">Fish Tears · 点击播放</div>
+            <div class="slaves">
+              <div class="cell intro-card">
+                <div class="num">产品 · pleshose</div>
+                <h3>PLESHOSE</h3>
+                <p>许愿 → 匹配 208 张人物卡之一 → 7 天深夜邮件 drip。命运以有意志的活物契约兑现，恐怖来自"成了"之后的代价渗出。</p>
+                <a class="card-link" href="https://pleshose-d0g4jjs0u3315ba34-1464230480.ap-shanghai.app.tcloudbase.com/" target="_blank" rel="noopener">访问 PLESHOSE ↗</a>
               </div>
+              <div class="cell"><div class="num">机制 01</div><h3>活物契约</h3><p>承接愿望的不是程序规则，而是有意志的"契约体"（誊抄人 / 命册）。</p></div>
+              <div class="cell"><div class="num">机制 02</div><h3>七天邮件节奏</h3><p>每日凌晨 3:00 滴灌命运来信：愿望先成真，代价逐日渗出。</p></div>
             </div>
-          </article>
-        </div>
-        <p class="foot">两首都还在磨。先给 Suno 初稿，再一遍遍完善提示词。</p>
-      </div>
-    </section>
-
-    <!-- 09 笔搭子 -->
-    <section class="screen" id="s09">
-      <div class="window-frame">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="eyebrow"><span class="bar"></span>09 — 笔搭子</div>
-        <h1 class="title blur-title">陪你写，也陪你想</h1>
-        <p class="subtitle">vibecoding 独立开发的 AI 文学解读与写作陪伴网站，20+ 轮迭代，已上线。</p>
-        <div class="mullion"></div>
-        <div class="gallery">
-          <article class="tile" data-in><a href="https://bidazi.cloud" target="_blank" rel="noopener">
-            <div class="shot"><img src="assets/image41.png" alt="笔搭子产品"></div>
-            <div class="meta"><span class="cap">笔搭子 · 文字解读与写作陪伴</span><span class="go">产品站 ↗</span></div>
-          </a></article>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 10 PLESHOSE -->
-    <section class="screen" id="s10">
+    <!-- 12 AI 与工具 -->
+    <section class="screen" id="s12" data-wb="sky" data-idx="12">
       <div class="window-frame">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="eyebrow"><span class="bar"></span>10 — PLESHOSE</div>
-        <h1 class="title blur-title">愿望必现，但以最糟方式</h1>
-        <p class="subtitle">文字微恐 ARG 邮件产品：许愿 → 抽取命运卡 → 7 天深夜邮件逐日揭示命运如何成真又扭曲。</p>
-        <div class="mullion"></div>
-        <div class="pcards">
-          <div class="pcard mech" data-in><div class="num">机制 01</div><h3>活物契约</h3><p>愿望由有意志的活物承接——它比许愿人更懂怎么兑现，也更要代价。</p></div>
-          <div class="pcard mech" data-in><div class="num">机制 02</div><h3>五阶段恐怖</h3><p>从 Uncanny 到被注视，命运沿着确定的节奏一圈圈收紧。</p></div>
-          <div class="pcard mech" data-in><div class="num">机制 03</div><h3>双层叙事</h3><p>208 张命运卡 + 藏尾诗，Cloudflare Workers 逐日滴灌到你的邮箱。</p></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 11 AI 与工具 -->
-    <section class="screen" id="s11">
-      <div class="window-frame">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="eyebrow"><span class="bar"></span>11 — AI 与工具</div>
         <h1 class="title blur-title">把 AI 当学徒，也当镜子</h1>
-        <p class="subtitle">反偏见测试题生成器 skill、agent 式社媒运营工作流、Suno / ACEStudio 音乐生产。</p>
-        <div class="mullion"></div>
-        <div class="pcards">
-          <div class="pcard" data-in><div class="num">工具 01</div><h3>反偏见出题 skill</h3><p>刻板印象反偏见测试题生成器，9 铁律 / 24 原则把关出题质量。</p></div>
-          <div class="pcard" data-in><div class="num">工具 02</div><h3>社媒运营工作流</h3><p>agent 式多平台内容生产与发布，把机械重复交给流程。</p></div>
-          <div class="pcard" data-in><div class="num">工具 03</div><h3>音乐生产</h3><p>Suno / ACEStudio 先把情绪生成出来，再磨成自己的语气。</p></div>
+        <p class="subtitle">反偏见测试题生成器 skill、agent 式社媒运营工作流、产品梳理。</p>
+        <div class="body">
+          <div class="pcards">
+            <div class="pcard"><div class="num">工具 01</div><h3>反偏见出题 skill</h3><p>刻板印象反偏见测试题生成器，9 铁律 / 24 原则把关出题质量。</p></div>
+            <div class="pcard"><div class="num">工具 02</div><h3>社媒运营工作流</h3><p>agent 式多平台内容生产与发布，把机械重复交给流程。</p></div>
+            <div class="pcard"><div class="num">工具 03</div><h3>产品梳理</h3><p>把零散需求梳理成清晰结构与迭代路线，用于笔搭子、PLESHOSE 等产品。</p></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- 12 联系 -->
-    <section class="screen" id="s12">
+    <!-- 13 致谢 -->
+    <section class="screen" id="s13">
       <div class="window-frame">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="eyebrow"><span class="bar"></span>12 — 联系</div>
-        <h1 class="title blur-title">若你也被某句话击中</h1>
-        <p class="subtitle">欢迎来信，或顺着这些入口继续看。</p>
-        <div class="mullion"></div>
-        <div class="links">
-          <a href="mailto:rhtpsy@163.com">邮箱 · rhtpsy@163.com</a>
-          <a href="https://resume.bidazi.cloud" target="_blank" rel="noopener">简历 ↗</a>
-          <a href="https://space.bilibili.com/398586729" target="_blank" rel="noopener">B站 ↗</a>
-          <a href="https://www.xiaohongshu.com/user/profile/67c10888000000000d00a9bb" target="_blank" rel="noopener">小红书 ↗</a>
+        <div class="wf-bg" aria-hidden="true"><img class="wf-photo" src="assets/bg/s01.jpg" alt=""></div>
+        <div class="thanks">
+          <h1 class="title blur-title">谢谢观看</h1>
+          <p class="subtitle">感谢你看到这里。如果合适，期待与你共事。</p>
         </div>
-        <p class="foot">任颢天 · 作品集 · 2026</p>
+        <div class="thanks-links">
+          <a href="https://resume.bidazi.cloud" target="_blank" rel="noopener">简历 ↗</a>
+          <a href="mailto:rhtpsy@163.com">邮箱 · rhtpsy@163.com</a>
+        </div>
       </div>
     </section>
 
-  </main>
+  </div>
 </div>
 
 <script>
-  // ---- BlurText：标题逐字从模糊到清晰 ----
-  document.querySelectorAll('.blur-title').forEach(el=>{
-    const text=el.textContent; el.textContent='';
+  // ---- 固定舞台：整体 scale 适配视口（铁律3：任意设备同构图） ----
+  const deck=document.querySelector('.deck');
+  function fit(){
+    const s=Math.min(window.innerWidth/1440, window.innerHeight/960);
+    deck.style.setProperty('--s', s.toFixed(4));
+  }
+  window.addEventListener('resize', fit); fit();
+
+  // ---- 逐屏步进：点击/方向键翻页 + 屏间滑动衔接 ----
+  const screens=[...document.querySelectorAll('.screen')];
+  const frames=[...document.querySelectorAll('.window-frame')];
+  const pad=n=>String(n).padStart(2,'0');
+  let current=0;
+
+  // ---- Spine 书脊：构建 13 刻度并随当前屏高亮（端点唯一琥珀暖点） ----
+  const spineEl=document.querySelector('.spine');
+  const ticks=[];
+  if(spineEl){
+    screens.forEach((sc,k)=>{
+      const t=document.createElement('div'); t.className='tick';
+      t.style.top=(k/(screens.length-1)*100)+'%';
+      spineEl.appendChild(t); ticks.push(t);
+    });
+    const ep=document.createElement('div'); ep.className='endpoint'; spineEl.appendChild(ep);
+  }
+  function markSpine(i){ ticks.forEach((t,k)=>t.classList.toggle('on', k===i)); }
+
+  function blurIn(el){
+    if(!el) return;
+    const text=el.textContent.trim(); el.textContent='';
     [...text].forEach((ch,i)=>{
       const s=document.createElement('span'); s.className='char'; s.textContent=ch;
       s.style.opacity='0'; s.style.filter='blur(12px)';
@@ -528,28 +701,71 @@
       el.appendChild(s);
       requestAnimationFrame(()=>requestAnimationFrame(()=>{ s.style.opacity='1'; s.style.filter='blur(0px)'; }));
     });
+  }
+
+  function goTo(i,dir){
+    i=((i%screens.length)+screens.length)%screens.length;
+    const forward = dir!==undefined ? dir>0 : (i>current);
+    screens.forEach((sc,idx)=>{
+      sc.classList.remove('active');
+      sc.classList.toggle('left', idx<i);
+      sc.classList.toggle('right', idx>i);
+    });
+    const sc=screens[i];
+    sc.classList.add('active');
+    const wf=sc.querySelector('.window-frame');
+    if(wf){
+      frames.forEach(f=>{ if(f!==wf) f.classList.remove('enter'); });
+      requestAnimationFrame(()=>requestAnimationFrame(()=>wf.classList.add('enter')));
+    }
+    blurIn(sc.querySelector('.title'));
+    current=i; markSpine(i);
+  }
+
+  // 初始化：首屏 active，其余排到右侧
+  screens.forEach((sc,idx)=>{ if(idx===0) sc.classList.add('active'); else sc.classList.add('right'); });
+  markSpine(0);
+  blurIn(screens[0].querySelector('.title'));
+  const wf0=screens[0].querySelector('.window-frame');
+  if(wf0) requestAnimationFrame(()=>requestAnimationFrame(()=>wf0.classList.add('enter')));
+
+  window.addEventListener('keydown',e=>{
+    if(['ArrowRight','ArrowDown',' ','PageDown'].includes(e.key)){ e.preventDefault(); goTo(current+1,1); }
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); goTo(current-1,-1); }
   });
 
-  // ---- AnimatedContent：卡片进场 ----
-  const io=new IntersectionObserver((es)=>{
-    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target);} });
-  },{threshold:.2});
-  document.querySelectorAll('[data-song],[data-in]').forEach(c=>io.observe(c));
+  // ---- 滚轮翻页：一次滚动手势翻一页，吸收触控板惯性 ----
+  let wheelAccum=0, wheelIdle=null, wheelCooldown=false;
+  window.addEventListener('wheel',e=>{
+    e.preventDefault();
+    if(wheelCooldown) return;
+    wheelAccum += e.deltaY;
+    if(wheelIdle) clearTimeout(wheelIdle);
+    wheelIdle = setTimeout(()=>{ wheelAccum=0; wheelCooldown=false; }, 200);
+    if(Math.abs(wheelAccum) >= 80){
+      const dir = wheelAccum>0 ? 1 : -1;
+      wheelAccum = 0;
+      wheelCooldown = true;
+      goTo(current+dir, dir);
+    }
+  }, {passive:false});
+  document.querySelector('.screens').addEventListener('click',e=>{
+    if(e.target.closest('a,button,video,[data-poster],.song,.pcard,.links a,input,textarea')) return;
+    goTo(current+1,1);
+  });
 
-  // ---- SpotlightCard：光晕跟随鼠标 ----
-  document.querySelectorAll('.song, .soon, .tile').forEach(card=>{
-    card.addEventListener('mousemove',e=>{
-      const r=card.getBoundingClientRect();
-      card.style.setProperty('--mx',(e.clientX-r.left)+'px');
-      card.style.setProperty('--my',(e.clientY-r.top)+'px');
-    });
+  // ---- 封面底部概览：三栏统一点击跳转 ----
+  document.querySelectorAll('.s01-depts [data-go]').forEach(el=>{
+    const jump=()=>goTo(parseInt(el.dataset.go,10),1);
+    el.addEventListener('click',e=>{ e.stopPropagation(); jump(); });
+    el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); jump(); } });
   });
 
   // ---- 视频：点击标题板播放，淡出，再启 controls ----
   document.querySelectorAll('[data-poster]').forEach(p=>{
     p.addEventListener('click',()=>{
       const v=p.parentElement.querySelector('video');
-      const card=p.closest('[data-song]');
+      const card=p.closest('.song');
       p.classList.add('hide');
       if(v){ v.setAttribute('controls',''); v.play().catch(()=>{});
         if(card) card.classList.add('playing');
@@ -558,34 +774,7 @@
       }
     });
   });
-
-  // ---- 书脊滚动高亮 ----
-  const navLinks=[...document.querySelectorAll('#nav a')];
-  const secs=navLinks.map(a=>document.querySelector(a.getAttribute('href')));
-  const spy=new IntersectionObserver((es)=>{
-    es.forEach(e=>{
-      if(e.isIntersecting){
-        const id='#'+e.target.id;
-        navLinks.forEach(a=>a.classList.toggle('active', a.getAttribute('href')===id));
-      }
-    });
-  },{threshold:.5});
-  secs.forEach(s=>s&&spy.observe(s));
-
-  // ---- ClickSpark：点击溅起冷青火花（不抢署名暖点）----
-  document.addEventListener('click',e=>{
-    if(e.target.closest('[data-poster]')||e.target.closest('video')||e.target.closest('a')) return;
-    const n=7;
-    for(let i=0;i<n;i++){
-      const s=document.createElement('span');
-      const ang=(Math.PI*2*i)/n + Math.random()*0.5;
-      const dist=26+Math.random()*22;
-      s.style.cssText=`position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:4px;height:4px;border-radius:50%;background:var(--shallow);pointer-events:none;z-index:99;transition:transform .6s ease,opacity .6s ease;`;
-      document.body.appendChild(s);
-      requestAnimationFrame(()=>{ s.style.transform=`translate(${Math.cos(ang)*dist}px,${Math.sin(ang)*dist}px) scale(.3)`; s.style.opacity='0'; });
-      setTimeout(()=>s.remove(),650);
-    }
-  });
 </script>
+
 </body>
 </html>
