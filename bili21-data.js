@@ -1,0 +1,20 @@
+window.publicBili21=[
+ {"id":"BV1euY36rEfp","image":"assets/submissions/BV1euY36rEfp.webp","title":"查理斯许愿","kind":"短篇剪辑","url":"https://www.bilibili.com/video/BV1euY36rEfp/","duration":"00:46"},
+ {"id":"BV1G1b26FEh6","image":"assets/submissions/BV1G1b26FEh6.webp","title":"简单聊聊fy以及ti8全队","kind":"评论与梗题材","url":"https://www.bilibili.com/video/BV1G1b26FEh6/","duration":"04:57"},
+ {"id":"BV1zTr6YREsm","image":"assets/submissions/BV1zTr6YREsm.webp","title":"第三回——今日欢呼苏大圣，只缘赤鬼又重来","kind":"短篇剪辑","url":"https://www.bilibili.com/video/BV1zTr6YREsm/","duration":"02:47"},
+ {"id":"BV1vd19YPEGo","image":"assets/submissions/BV1vd19YPEGo.webp","title":"从前，有一群快乐的小菲在工作","kind":"短篇剪辑","url":"https://www.bilibili.com/video/BV1vd19YPEGo/","duration":"01:22"},
+ {"id":"BV1EMH5enEBk","image":"assets/submissions/BV1EMH5enEBk.webp","title":"FY林森是什么梗？——基于YYDZ结构的谜因扩展","kind":"评论与梗题材","url":"https://www.bilibili.com/video/BV1EMH5enEBk/","duration":"03:59"},
+ {"id":"BV1BRYneaEji","image":"assets/submissions/BV1BRYneaEji.webp","title":"【Chalice】《甜甜的》——轻轻地尝一口，放纵的自我","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1BRYneaEji/","duration":"04:06"},
+ {"id":"BV1dr421T7vF","image":"assets/submissions/BV1dr421T7vF.webp","title":"森贝儿洗澡，水温刚刚好","kind":"短篇剪辑","url":"https://www.bilibili.com/video/BV1dr421T7vF/","duration":"00:13"},
+ {"id":"BV1pJ4m1T7r3","image":"assets/submissions/BV1pJ4m1T7r3.webp","title":"【Team Turtle X Azure Ray】《想森的夜》——预选那天，我看着你走远","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1pJ4m1T7r3/","duration":"04:31"},
+ {"id":"BV16t421K7ZB","image":"assets/submissions/BV16t421K7ZB.webp","title":"【Chalice】《嘉宾》——感谢你特别邀请，来控诉我的罪名","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV16t421K7ZB/","duration":"05:34"},
+ {"id":"BV1PU411f7m5","image":"assets/submissions/BV1PU411f7m5.webp","title":"【AR】《讨厌AzureRay》——欢迎加入失望共和国","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1PU411f7m5/","duration":"03:58"},
+ {"id":"BV1aZ421J712","image":"assets/submissions/BV1aZ421J712.webp","title":"【Kaka】《听卡卡的话》——想慢慢长大，来不及变傻","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1aZ421J712/","duration":"03:48"},
+ {"id":"BV1NC41137id","image":"assets/submissions/BV1NC41137id.webp","title":"【Sneyking】《世界末日》——也是另一种美","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1NC41137id/","duration":"04:02"},
+ {"id":"BV1Vx4y1a7SE","image":"assets/submissions/BV1Vx4y1a7SE.webp","title":"【AzureRay】三号位阵线联盟","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1Vx4y1a7SE/","duration":"02:56"},
+ {"id":"BV1Tx421D78R","image":"assets/submissions/BV1Tx421D78R.webp","title":"【Dota2】听我说谢谢你+给你一瓶魔法药水","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1Tx421D78R/","duration":"07:29"},
+ {"id":"BV1CK421h7iW","image":"assets/submissions/BV1CK421h7iW.webp","title":"【Chalice】《像我这样的人》——会不会有人心疼","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1CK421h7iW/","duration":"03:35"},
+ {"id":"BV1N84y1X7bV","image":"assets/submissions/BV1N84y1X7bV.webp","title":"《我是一只鱼》——不再玉玉的森哥，赛场还会再见么？","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1N84y1X7bV/","duration":"04:18"},
+ {"id":"BV1UH4y1r75b","image":"assets/submissions/BV1UH4y1r75b.webp","title":"【DOTA2】《AR AR》——小象小象6.0（×）","kind":"音乐与歌曲改编","url":"https://www.bilibili.com/video/BV1UH4y1r75b/","duration":"02:43"},
+ {"id":"BV1s32HzMEy2","title":"我死后 · 女主播尊重遗愿，给我的尸体上了个房管，我却骂她是心魔，变身地球大战太阳","kind":"竖屏长片","url":"https://www.bilibili.com/video/BV1s32HzMEy2/","duration":"46:18","image":"assets/submissions/BV1s32HzMEy2.webp"}
+];

@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>命运投递 · 登记</title>
+
+<script src="vendor/gsap.min.js"></script>
+<style>
+  :root{
+    --bg:#0a0908;
+    --ink:#d8cdba;
+    --dim:#8a8170;
+    --cinnabar:#b5402f;
+    --amber:#c8884a;
+    --paper:#e7d9b4;
+    --parch:#d9c9a3;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    background:
+      radial-gradient(ellipse at 50% 40%, #15110d 0%, #0a0908 60%, #050403 100%);
+    color:var(--ink);
+    font-family:'Songti SC','Noto Serif SC','STSong','SimSun',serif;
+    overflow:hidden;
+    letter-spacing:1px;
+  }
+  .screen{
+    position:fixed; inset:0;
+    display:none;
+    align-items:center; justify-content:center;
+    flex-direction:column;
+    text-align:center;
+    padding:24px;
+  }
+  .screen.active{ display:flex; }
+
+  .hint{
+    margin-top:30px;
+    color:var(--dim);
+    font-size:14px;
+    letter-spacing:4px;
+    opacity:0;
+  }
+  /* 已立契遮罩：仅对已用过契的人显示，属世界状态而非规则说明 */
+  #usedOverlay{
+    position:absolute; inset:0; z-index:30;
+    display:none; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:30px;
+    background:radial-gradient(ellipse at center, rgba(12,10,8,0.96), rgba(4,3,3,0.99));
+  }
+  #usedOverlay.show{ display:flex; }
+  #usedOverlay .used-seal{
+    width:64px; height:64px; border-radius:50%;
+    border:2px solid var(--cinnabar); color:var(--cinnabar);
+    display:flex; align-items:center; justify-content:center;
+    font-size:34px; font-weight:900; margin-bottom:22px;
+    background:rgba(181,64,47,0.08);
+  }
+  #usedOverlay h2{ font-size:24px; letter-spacing:10px; color:var(--paper); margin-bottom:10px; font-weight:900; }
+  #usedOverlay .used-sub{ font-size:12px; letter-spacing:4px; color:var(--amber); margin-bottom:18px; }
+  #usedOverlay .used-body{ font-size:14px; line-height:1.9; color:var(--ink); max-width:440px; }
+  #usedOverlay .used-foot{ font-size:12px; letter-spacing:2px; color:var(--dim); margin-top:20px; }
+  .restart-btn.locked{ opacity:0.5; cursor:default; border-color:rgba(138,129,112,0.4); color:var(--dim); }
+  .title{
+    font-size:30px; font-weight:900; letter-spacing:10px;
+    color:var(--paper);
+    text-shadow:0 0 24px rgba(200,136,74,0.25);
+  }
+  .subtitle{
+    margin-top:14px; color:var(--dim); font-size:14px; letter-spacing:3px;
+    font-family:'Songti SC','Noto Serif SC','STSong','SimSun',sans-serif;
+  }
+
+  /* 暗化遮罩 */
+  #darken{
+    position:fixed; inset:0;
+    background:#030305;
+    opacity:0;
+    pointer-events:none;
+    z-index:40;
+  }
+
+  /* ===== 邮箱 ===== */
+  #mailbox{ cursor:pointer; filter:drop-shadow(0 20px 40px rgba(0,0,0,0.6)); }
+  #mailbox svg{ width:300px; height:auto; display:block; }
+  #mailbox:hover{ filter:drop-shadow(0 20px 50px rgba(200,136,74,0.18)); }
+
+  /* ===== 信封 ===== */
+  #letterEnv{ cursor:pointer; filter:drop-shadow(0 18px 40px rgba(0,0,0,0.6)); }
+  #letterEnv svg{ width:340px; height:auto; display:block; }
+  #letterEnv:hover{ filter:drop-shadow(0 18px 50px rgba(200,136,74,0.15)); }
+
+  /* ===== 仪式屏 ===== */
+  #screen-ritual{ justify-content:flex-start; padding-top:26px; overflow-y:auto; }
+  .ritual-wrap{ width:100%; max-width:860px; display:flex; flex-direction:column; align-items:center; }
+  .wish-row{ margin-bottom:18px; }
+  .wish-row label{ display:block; color:var(--dim); font-size:13px; letter-spacing:3px; margin-bottom:8px; font-family:'Songti SC','Noto Serif SC','STSong','SimSun',sans-serif; }
+  .wish-row input{
+    width:min(420px,86vw);
+    background:rgba(231,217,180,0.06);
+    border:1px solid rgba(181,64,47,0.5);
+    border-radius:4px;
+    color:var(--paper);
+    padding:10px 14px;
+    font-family:'Songti SC','Noto Serif SC','STSong','SimSun',serif;
+    font-size:15px;
+    text-align:center;
+    letter-spacing:2px;
+    outline:none;
+  }
+  .wish-row input::placeholder{ color:rgba(138,129,112,0.6); }
+
+  .talismans{ display:flex; gap:20px; justify-content:center; flex-wrap:wrap; margin:6px 0 22px; }
+  .talisman{
+    position:relative;
+    width:150px; height:230px;
+    border-radius:3px;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    overflow:hidden;
+    cursor:pointer;
+    transition:filter .25s ease;
+  }
+  .talisman .paper{
+    position:absolute; inset:0;
+    background:linear-gradient(160deg,#efe3c0 0%, #e2d2a6 55%, #d2bf8e 100%);
+    border:1px solid rgba(181,64,47,0.55);
+    box-shadow:inset 0 0 22px rgba(120,90,40,0.25), 0 8px 22px rgba(0,0,0,0.5);
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
+    padding:12px 8px;
+    transform-style:preserve-3d;
+  }
+  .talisman .paper::before{
+    content:""; position:absolute; inset:6px;
+    border:1px solid rgba(181,64,47,0.35);
+  }
+  .talisman .glyphs{ width:96px; height:154px; margin-top:4px; }
+  /* 燃烧焦痕遮罩 */
+  .talisman .char{
+    position:absolute; left:0; right:0; bottom:0; top:0;
+    background:linear-gradient(to top, #14100b 0%, #241a12 26%, #3a2a1c 46%, rgba(60,40,24,0.4) 64%, transparent 82%);
+    transform:scaleY(0); transform-origin:bottom center;
+    pointer-events:none; z-index:5;
+  }
+  .talisman:hover{ filter: drop-shadow(0 0 14px rgba(255,150,50,0.55)); }
+  .talisman.burning, .talisman.spent{ cursor:default; }
+  .talisman.burning:hover, .talisman.spent:hover{ filter:none; }
+  .ritual-hint{ text-align:center; color:var(--dim); font-size:12px; letter-spacing:4px; margin:-6px 0 16px; }
+
+  .flame{
+    position:absolute; bottom:6px; left:50%; transform:translateX(-50%) scaleY(0);
+    width:26px; height:54px;
+    background:radial-gradient(ellipse at 50% 80%, #fff2c0 0%, #ffb24a 25%, #ff7a1a 55%, #d23a10 80%, transparent 100%);
+    border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    filter:blur(1px) drop-shadow(0 0 14px rgba(255,120,30,0.7));
+    transform-origin:bottom center;
+    z-index:6; pointer-events:none;
+    animation:flicker .18s infinite alternate;
+  }
+  @keyframes flicker{ from{ transform:translateX(-50%) scaleY(1) scaleX(1);} to{ transform:translateX(-50%) scaleY(1.08) scaleX(0.9);} }
+  .ash{
+    position:absolute; bottom:0; left:50%; transform:translateX(-50%);
+    width:120px; height:14px; border-radius:50%;
+    background:radial-gradient(ellipse, rgba(40,32,24,0.9), rgba(20,16,12,0));
+    filter:blur(2px); z-index:4; pointer-events:none;
+  }
+  .ember{
+    position:absolute; bottom:20px; width:3px; height:3px; border-radius:50%;
+    background:#ffae42; box-shadow:0 0 6px #ff7a1a; z-index:7; pointer-events:none;
+  }
+
+  /* 使用说明 */
+  .instructions{
+    width:min(620px,92vw);
+    background:rgba(20,16,12,0.72);
+    border:1px solid rgba(181,64,47,0.4);
+    border-radius:6px;
+    padding:20px 24px;
+    text-align:left;
+    margin-bottom:24px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5);
+  }
+  .instructions h3{
+    text-align:center; color:var(--paper); font-size:19px; letter-spacing:6px;
+    margin-bottom:14px; font-weight:900;
+  }
+  .instructions .lead{ color:var(--dim); font-size:12.5px; line-height:1.8; margin-bottom:12px; font-family:'Songti SC','Noto Serif SC','STSong','SimSun',sans-serif; }
+  .instructions h4{ color:var(--amber); font-size:14px; letter-spacing:3px; margin:12px 0 6px; }
+  .instructions p, .instructions li{ color:var(--ink); font-size:13px; line-height:1.85; font-family:'Songti SC','Noto Serif SC','STSong','SimSun',sans-serif; }
+  .instructions ol, .instructions ul{ padding-left:20px; margin:4px 0; }
+  .instructions ul.usage{ list-style:none; padding-left:0; }
+  .instructions ul.usage li{ position:relative; padding-left:26px; }
+  .instructions ul.usage li .num{
+    position:absolute; left:0; top:0;
+    color:var(--cinnabar); font-weight:900; font-size:13px;
+    font-family:'Songti SC','Noto Serif SC','STSong','SimSun',serif;
+  }
+  .instructions .warn{ color:#d98a5a; }
+  .instructions .final{ margin-top:14px; color:var(--cinnabar); font-size:13.5px; text-align:center; letter-spacing:2px; }
+
+  /* 从信封滑出的使用说明卡片 */
+  #letterNote{
+    position:absolute; top:50%; left:50%;
+    width:min(360px,88vw);
+    max-height:74vh; overflow-y:auto;
+    z-index:6; opacity:0; pointer-events:none;
+    box-shadow:0 24px 60px rgba(0,0,0,0.78);
+  }
+  #letterNote.show{ pointer-events:auto; }
+  #letterNote::-webkit-scrollbar{ width:6px; }
+  #letterNote::-webkit-scrollbar-thumb{ background:rgba(181,64,47,0.5); border-radius:3px; }
+  .note-continue{
+    margin-top:16px; text-align:center;
+    padding:11px 0; cursor:pointer;
+    border:1px solid rgba(181,64,47,0.7); border-radius:4px;
+    color:var(--paper); font-family:'Songti SC','Noto Serif SC','STSong','SimSun',serif;
+    font-size:14px; letter-spacing:5px;
+    background:rgba(10,9,8,0.5);
+    transition:background .2s;
+  }
+  .note-continue:hover{ background:rgba(181,64,47,0.22); }
+  .note-exit{
+    margin-top:10px; text-align:center;
+    padding:9px 0; cursor:pointer;
+    color:var(--dim); font-family:'Songti SC','Noto Serif SC','STSong','SimSun',serif;
+    font-size:13px; letter-spacing:4px;
+    background:transparent;
+    transition:color .2s;
+  }
+  .note-exit:hover{ color:var(--ink); }
+
+  .finish-btn{
+    padding:13px 40px;
+    background:rgba(10,9,8,0.6);
+    border:1px solid rgba(181,64,47,0.7);
+    color:var(--paper);
+    font-family:'Songti SC','Noto Serif SC','STSong','SimSun',serif;
+    font-size:15px; letter-spacing:6px;
+    border-radius:4px; cursor:pointer;
+    margin-bottom:30px;
+  }
+  .finish-btn:hover{ background:rgba(181,64,47,0.2); }
+
+  /* 结果屏 */
+  #screen-result{ background:radial-gradient(ellipse at center, #0c0a08 0%, #040303 100%); }
+  .result-box{ max-width:560px; padding:30px; }
+  .result-wish{ color:var(--dim); font-size:14px; letter-spacing:2px; margin-bottom:18px; font-family:'Songti SC','Noto Serif SC','STSong','SimSun',sans-serif; }
+  .result-header{ color:var(--paper); font-size:20px; letter-spacing:4px; margin-bottom:22px; }
+  .result-consequence{
+    color:var(--ink); font-size:21px; line-height:2; letter-spacing:2px;
+    border-top:1px solid rgba(181,64,47,0.4);
+    border-bottom:1px solid rgba(181,64,47,0.4);
+    padding:24px 10px; font-weight:600;
+  }
+  .restart-btn{
+    margin-top:34px; padding:11px 32px;
+    background:transparent; border:1px solid rgba(138,129,112,0.5);
+    color:var(--dim); font-family:'Songti SC','Noto Serif SC','STSong','SimSun',serif; font-size:14px; letter-spacing:4px;
+    border-radius:4px; cursor:pointer;
+  }
+  .restart-btn:hover{ color:var(--ink); border-color:var(--ink); }
+
+  /* ===================== 入口知情同意书闸门 ===================== */
+  #consent-gate{
+    --ink:#0c0b0a; --paper:#d8d4cc; --paper-dim:#9a958c;
+    --cinnabar:#a8322a; --line:#3a3431; --seal:#b5382e;
+    position:fixed; inset:0; z-index:9999;
+    background:#0c0b0a; overflow-y:auto;
+    padding:48px 18px 96px;
+    font-family:"Songti SC","STSong","SimSun","Noto Serif CJK SC",serif;
+  }
+  #consent-gate .cg-sheet{
+    max-width:720px; margin:0 auto;
+    background:linear-gradient(180deg,#100f0d 0%,#0a0908 100%);
+    border:1px solid var(--line);
+    padding:56px 48px 64px;
+    box-shadow:0 0 0 1px #000 inset, 0 24px 60px rgba(0,0,0,0.6);
+    color:var(--paper); line-height:2; letter-spacing:0.04em;
+    -webkit-font-smoothing:antialiased;
+  }
+  #consent-gate .seal{
+    float:right; width:96px;height:96px; border:2px solid var(--seal);
+    color:var(--seal); border-radius:6px; display:flex;align-items:center;justify-content:center;
+    text-align:center; font-size:18px; line-height:1.3; transform:rotate(-6deg);
+    opacity:0.82; margin:0 0 12px 18px; letter-spacing:0.1em;
+  }
+  #consent-gate h1{ font-size:26px; font-weight:600; margin:0 0 6px; letter-spacing:0.08em; }
+  #consent-gate .sub{ color:var(--cinnabar); font-size:14px; letter-spacing:0.18em; margin:0 0 18px; }
+  #consent-gate .read-time{ color:var(--paper-dim); font-size:13px; border-left:2px solid var(--cinnabar);
+    padding:6px 14px; margin:22px 0 30px; background:rgba(168,50,42,0.06); }
+  #consent-gate .preamble{ font-size:15px; color:var(--paper); margin-bottom:34px; }
+  #consent-gate h2{ font-size:17px; font-weight:600; margin:38px 0 14px; padding-bottom:8px;
+    border-bottom:1px solid var(--line); letter-spacing:0.06em; }
+  #consent-gate h2 .num{ color:var(--cinnabar); margin-right:10px; font-weight:700; }
+  #consent-gate p{ font-size:15px; margin:0 0 14px; }
+  #consent-gate ol{ margin:0 0 14px; padding-left:1.4em; }
+  #consent-gate ol li{ margin-bottom:10px; font-size:15px; }
+  #consent-gate .clause-title{ color:var(--paper); font-weight:600; }
+  #consent-gate .cinnabar{ color:var(--cinnabar); }
+  #consent-gate .dim{ color:var(--paper-dim); }
+  #consent-gate .consent{ margin:40px 0 10px; border-top:1px solid var(--line); padding-top:28px; }
+  #consent-gate .check{ display:flex; align-items:flex-start; gap:12px; font-size:14.5px;
+    margin:0 0 14px; color:var(--paper); cursor:pointer; }
+  #consent-gate .box{ flex:0 0 auto; width:20px;height:20px; border:1px solid var(--paper-dim);
+    margin-top:5px; border-radius:3px; position:relative; cursor:pointer;
+    transition:border-color .2s, background .2s; }
+  #consent-gate .box:hover{ border-color:var(--cinnabar); }
+  #consent-gate .box.checked{ border-color:var(--cinnabar); background:rgba(168,50,42,0.10); }
+  #consent-gate .tick{ position:absolute; inset:0; width:100%; height:100%; }
+  #consent-gate .tick path{ fill:none; stroke:var(--cinnabar); stroke-width:2.4;
+    stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:30; stroke-dashoffset:30;
+    transition:stroke-dashoffset .35s ease; }
+  #consent-gate .box.checked .tick path{ stroke-dashoffset:0; }
+  #consent-gate .closing{ margin-top:40px; text-align:center; color:var(--cinnabar);
+    font-size:16px; letter-spacing:0.14em; }
+  #consent-gate .begin{ display:block; width:100%; margin-top:30px; padding:16px;
+    background:transparent; border:1px solid var(--cinnabar); color:var(--cinnabar);
+    font-family:inherit; font-size:16px; letter-spacing:0.2em; cursor:pointer;
+    transition:background .25s,color .25s; }
+  #consent-gate .begin:hover:not(:disabled){ background:var(--cinnabar); color:var(--ink); }
+  #consent-gate .begin:disabled{ border-color:var(--line); color:var(--paper-dim);
+    cursor:not-allowed; opacity:0.45; }
+  #consent-gate .foot{ margin-top:26px; text-align:center; color:var(--paper-dim);
+    font-size:12px; letter-spacing:0.1em; }
+  @media (max-width:560px){
+    #consent-gate .cg-sheet{ padding:40px 22px 48px; }
+    #consent-gate .seal{ width:72px;height:72px; font-size:14px; }
+  }
+  #devConsole{display:none !important;}
+</style>
+<link rel="stylesheet" href="readability43.css?v=57a"></head>
+<body>
+
+<div class="screen active" id="screen-mailbox">
+  <div id="mailbox">
+    <svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="postGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#241d16"/>
+          <stop offset="0.5" stop-color="#3a2e24"/>
+          <stop offset="1" stop-color="#1c1611"/>
+        </linearGradient>
+        <linearGradient id="boxGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4a3a30"/>
+          <stop offset="1" stop-color="#2c221b"/>
+        </linearGradient>
+      </defs>
+      <!-- 立柱 -->
+      <rect x="140" y="262" width="20" height="98" fill="url(#postGrad)"/>
+      <ellipse cx="150" cy="362" rx="48" ry="8" fill="rgba(0,0,0,0.5)"/>
+      <!-- 箱体 -->
+      <rect x="66" y="128" width="168" height="142" rx="22" fill="url(#boxGrad)" stroke="#1c1611" stroke-width="2"/>
+      <!-- 顶部圆盖 -->
+      <path d="M66,148 Q66,114 150,114 Q234,114 234,148 Z" fill="#54433a" stroke="#1c1611" stroke-width="2"/>
+      <!-- 信（初始藏在门后） -->
+      <g id="mailEnv" opacity="0">
+        <rect x="96" y="150" width="108" height="74" rx="4" fill="#d9c9a3" stroke="#b5402f" stroke-width="1.5"/>
+        <path d="M96,150 L150,192 L204,150" fill="none" stroke="#b5402f" stroke-width="1.5"/>
+        <circle cx="150" cy="178" r="9" fill="#b5402f"/>
+      </g>
+      <!-- 前门（开合） -->
+      <rect id="mailDoor" x="86" y="146" width="128" height="106" rx="10" fill="#5a463a" stroke="#1c1611" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="hint" id="mailbox-hint">打开邮箱，取出你的信</div>
+
+  <!-- 已立契遮罩：一人一生只此一契，用过即不可再启 -->
+  <div id="usedOverlay">
+    <div class="used-seal">契</div>
+    <h2>此 信 已 启</h2>
+    <p class="used-sub">门 曾 为 你 开 过</p>
+    <p class="used-body">信箱安静地合着。它记得你来过，也记得那一次之后，便不会再为你打开。</p>
+    <p class="used-foot" id="usedFoot"></p>
+  </div>
+</div>
+
+<!-- ===================== 屏 2：信封 ===================== -->
+<div class="screen" id="screen-letter">
+  <div id="letterEnv">
+    <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="envGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e4d4ad"/>
+          <stop offset="1" stop-color="#c9b687"/>
+        </linearGradient>
+      </defs>
+      <!-- 内部暗影 -->
+      <rect x="60" y="100" width="280" height="170" rx="8" fill="#080706"/>
+      <!-- 信封主体 -->
+      <rect id="envBody" x="60" y="100" width="280" height="170" rx="8" fill="url(#envGrad)" stroke="#a98f5e" stroke-width="2"/>
+      <!-- 底部折角线 -->
+      <path d="M60,270 L200,206 L340,270" fill="none" stroke="#a98f5e" stroke-width="1.5"/>
+      <!-- 封口 flap（向下三角，闭合时遮住开口；火漆在顶点，与 flap 同组一起翻起） -->
+      <g id="letterFlapGroup">
+        <path id="letterFlap" d="M60,100 L340,100 L200,176 Z" fill="url(#envGrad)" stroke="#a98f5e" stroke-width="2"/>
+        <g id="waxSeal">
+          <circle cx="200" cy="176" r="19" fill="#b5402f"/>
+          <circle cx="200" cy="176" r="13" fill="none" stroke="#7d281c" stroke-width="1.5"/>
+          <text x="200" y="182" text-anchor="middle" font-size="15" fill="#f0d9c0" font-family="'Noto Serif SC',serif" font-weight="900">契</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="hint" id="letter-hint">点击 · 拆开信封</div>
+
+  <!-- 拆封后自动从信封滑出的使用说明 -->
+  <div class="instructions" id="letterNote">
+    <h3>使 用 说 明 · 三 符 契</h3>
+    <p class="lead">此三张符纸，取自旧时巫祝之遗法。相传每点燃一张，便有一桩心愿落入幽冥，必得应验。然请谨记：幽冥收下的，从不只是你写下的那桩心愿，它连同你未写下的、未曾察觉的，一并取走。代价从不空手而归。立契之前，请静心读完以下文字，它不会催你，但也绝不空手而归。</p>
+
+    <p class="once">⚠ 信既启，路便定。它认得每一个碰过它的人，有些门，只为一人开一次。</p>
+
+    <h4>【用 法】</h4>
+    <ul class="usage">
+      <li><span class="num">一</span>于心中默念你最想实现的心愿（无需书于符面）。三符可许同一愿，亦可分许三愿。</li>
+      <li><span class="num">二</span>静心片刻，确认此愿确为你所求，且你已准备好承担其代价，契约一旦成立，不可逆转。</li>
+      <li><span class="num">三</span>轻触符纸，引火自燃。火尽成灰之时，契即成。</li>
+      <li><span class="num">四</span>灰烬无需收拢，任其随风，契约自生效于点燃后二十四时之内。</li>
+      <li><span class="num">五</span>你有权点燃零至三张。点燃越多，心愿之力越盛，而现世亦随之愈黯，此乃法术牵动阴阳之常，非器物之疵。</li>
+    </ul>
+
+    <h4 class="warn">【风 险 与 免 责】</h4>
+    <ul>
+      <li>每张符纸燃尽，你所在之处便黯淡一分。三张尽燃，则几近永夜。</li>
+      <li>心愿必以「最悖离你本意」之方式兑现：你得到所求，也得到所求带来的、你最不愿面对的那一面。一如古谚所警，许愿者，常与所愿之物一同被许。</li>
+      <li>已燃之符不可复燃，已落之契不可撤销。无论你日后如何悔恨，幽冥不退回任何一桩交易。</li>
+      <li>操控时间之愿，天地所禁：无论「回到过去」「让时间倒流」「暂停此刻」「逆转光阴」，皆不可许。强许者，符火反噬，所许之人将不存于此时。</li>
+      <li>本契亦不涉起死回生、永生不朽，此二事为天地所禁，强求者，符火反噬其身。</li>
+      <li>点燃零张亦非无代价：未竟之愿会滞留于信中，夜夜加重，直至你终有一日回来，将它们全部点燃。</li>
+      <li>制造商、寄件人及任何经手此信者，对契成之后之一切后果概不负责。你，是唯一且不可推卸的立契人。</li>
+    </ul>
+
+    <p class="final">当你读到此处，信已抵达。它不会催你，但也绝不会离开。</p>
+    <div class="note-continue" id="noteContinue">继 续 仪 式 ▸</div>
+    <div class="note-exit" id="noteExit">退 出 · 将 信 放 回</div>
+  </div>
+</div>
+
+<!-- ===================== 屏 3：仪式（三符纸 + 说明） ===================== -->
+<div class="screen" id="screen-ritual">
+  <div class="ritual-wrap">
+    <div class="wish-row">
+      <label>写下一个愿望，也可以留空</label>
+      <input id="wishInput" type="text" maxlength="60" placeholder="写下你最想实现的事……" />
+      <p class="wish-warn" id="wishWarn"></p>
+    </div>
+
+    <div class="talismans" id="talismans">
+      <!-- 三张符纸由 JS 生成 -->
+    </div>
+    <p class="ritual-hint">轻触符纸 · 引火立契</p>
+
+    <button class="finish-btn" id="finishRitual">立契，读第一夜</button>
+  </div>
+</div>
+
+<!-- ===================== 屏 4：结果 ===================== -->
+<div id="darken"></div>
+<script>
+let burned = 0;
+let currentWish = '';
+let currentDarken = 0;
+let mailboxOpened = false;
+let letterOpened = false;
+let baseCard = null;   // 后台身份卡（基础，由愿望分发，用户不可见）
+let userCard = null;   // 后台身份卡（含 z/a/b/c 分化，用户不可见）
+let hasWished = false; // 一生一次：是否已立契（后台，用于锁定信箱，用户不可见的内部逻辑）
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const cnNum = (n) => ['零','一','二','三'][n] ?? n;
+
+// ===================== 屏幕切换 =====================
+function goToScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  el.classList.add('active');
+  gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.6 });
+}
+
+// ===================== 屏 1：邮箱 =====================
+function showUsedOverlay(){
+  const o = document.getElementById('usedOverlay');
+  if (o) o.classList.add('show');
+}
+document.getElementById('mailbox').addEventListener('click', () => {
+  if (hasWished){ showUsedOverlay(); return; }   // 一生一次：已立契则信箱不再开启
+  if (mailboxOpened) return;
+  mailboxOpened = true;
+  gsap.to('#mailbox-hint', { opacity: 0, duration: 0.3 });
+  // 前门向左掀开
+  gsap.to('#mailDoor', { scaleX: 0, transformOrigin: 'left center', duration: 0.7, ease: 'power2.inOut' });
+  // 信从内腔升起、放大
+  gsap.fromTo('#mailEnv',
+    { scale: 0.5, y: 12, opacity: 0 },
+    { scale: 1.8, y: -46, opacity: 1, duration: 0.75, ease: 'power2.out', delay: 0.25 });
+  // 邮箱整体微微后退，再整屏淡出，干净让位给信封屏（消除"图画滞留"）
+  gsap.to('#mailbox', { scale: 0.9, duration: 0.7, delay: .7, ease: 'power1.in' });
+  setTimeout(() => {
+    gsap.to('#screen-mailbox', {
+      opacity: 0, duration: .32,
+      onComplete: () => goToScreen('screen-letter')
+    });
+  }, matchMedia("(prefers-reduced-motion:reduce)").matches?30:1120);
+});
+
+// ===================== 屏 2：信封（拆封后自动滑出使用说明） =====================
+// 初始化：说明卡片居中并藏入信封内部
+gsap.set('#letterNote', { xPercent: -50, yPercent: -50, y: 175, scale: 0.9, opacity: 0 });
+
+document.getElementById('letterEnv').addEventListener('click', () => {
+  if (letterOpened) return;
+  letterOpened = true;
+  gsap.to('#letter-hint', { opacity: 0, duration: 0.3 });
+  // 封口连同火漆一起绕顶边做 3D 翻转掀开（不是平面旋转）
+  gsap.to('#letterFlapGroup', { rotationX: -168, transformPerspective: 600, svgOrigin: '200 100', duration: 0.95, ease: 'power3.inOut' });
+  // 信封主体变暗，表现"开口露出内腔"
+  gsap.to('#envBody', { attr: { fill: '#1a140d' }, duration: 0.6, delay: 0.4 });
+  // 封口掀开后，使用说明从信封内自动滑出
+  gsap.to('#letterNote', {
+    y: -10, scale: 1, opacity: 1, duration: 1.0, ease: 'power3.out', delay: 0.8,
+    onStart: () => document.getElementById('letterNote').classList.add('show')
+  });
+});
+
+// 读完说明 → 进入符纸仪式
+document.getElementById('noteContinue').addEventListener('click', () => {
+  document.getElementById('letterNote').classList.remove('show');
+  gsap.to('#letterNote', { y: 175, opacity: 0, scale: 0.9, duration: 0.4, ease: 'power1.in' });
+  gsap.to('#screen-letter', {
+    opacity: 0, duration: 0.6, delay: 0.25,
+    onComplete: () => { goToScreen('screen-ritual'); initRitual(); }
+  });
+});
+
+// ===================== 屏 3：仪式 =====================
+const talismansEl = document.getElementById('talismans');
+const wishInput = document.getElementById('wishInput');
+
+// 动态生成三张符纸
+const TALISMAN_GLYPHS = [
+  // 镇 · 骨架符：双框 + 冠饰 + 中轴梯格 + 菱形印 + 侧卷云 + 山纹
+  `<svg class="glyphs" viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#b5402f" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="82" height="142" rx="3" stroke-width="2"/>
+      <rect x="14" y="14" width="72" height="132" rx="2" stroke-width="1"/>
+      <path d="M50,20 L43,30 L57,30 Z" stroke-width="1.6"/>
+      <circle cx="43" cy="30" r="1.6" fill="#b5402f"/>
+      <circle cx="57" cy="30" r="1.6" fill="#b5402f"/>
+      <path d="M30,40 H70" stroke-width="1.6"/>
+      <path d="M36,36 V44 M44,36 V44 M50,36 V44 M56,36 V44 M64,36 V44" stroke-width="1.2"/>
+      <path d="M50,48 V120" stroke-width="2.4"/>
+      <path d="M34,56 H66 M30,66 H70 M34,76 H66 M30,86 H70 M34,96 H66 M30,106 H70 M34,116 H66" stroke-width="1.3"/>
+      <path d="M50,78 L62,92 L50,106 L38,92 Z" stroke-width="1.8"/>
+      <path d="M50,84 L57,92 L50,100 L43,92 Z" stroke-width="1"/>
+      <path d="M30,52 q-10,6 -5,16 q5,8 0,16" stroke-width="1.4"/>
+      <path d="M70,52 q10,6 5,16 q-5,8 0,16" stroke-width="1.4"/>
+      <path d="M30,140 L50,124 L70,140" stroke-width="1.8"/>
+      <path d="M36,140 L44,132 M64,140 L56,132" stroke-width="1.2"/>
+    </g>
+    <g fill="#b5402f">
+      <circle cx="50" cy="48" r="2.4"/>
+      <circle cx="50" cy="120" r="2.4"/>
+    </g>
+  </svg>`,
+  // 雷 · 闪电符：三横首 + 雷纹 + 同心圆 + 辐芒 + 侧卷 + 双山
+  `<svg class="glyphs" viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#b5402f" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="82" height="142" rx="3" stroke-width="2"/>
+      <rect x="14" y="14" width="72" height="132" rx="2" stroke-width="1"/>
+      <path d="M32,24 H68 M34,30 H66 M36,36 H64" stroke-width="1.6"/>
+      <path d="M54,46 L40,84 L52,84 L40,120" stroke-width="2.4"/>
+      <circle cx="50" cy="92" r="14" stroke-width="1.6"/>
+      <circle cx="50" cy="92" r="8" stroke-width="1.2"/>
+      <path d="M50,72 V76 M50,108 V112 M30,92 H34 M66,92 H70 M37,79 L40,82 M63,79 L60,82 M37,105 L40,102 M63,105 L60,102" stroke-width="1"/>
+      <path d="M24,50 q-8,8 0,16 q8,8 0,16" stroke-width="1.3"/>
+      <path d="M76,50 q8,8 0,16 q-8,8 0,16" stroke-width="1.3"/>
+      <path d="M34,134 L50,126 L66,134 M38,142 L50,134 L62,142" stroke-width="1.6"/>
+    </g>
+    <circle cx="50" cy="92" r="2.4" fill="#b5402f"/>
+  </svg>`,
+  // 云 · 盘曲符：横梁垂须 + 左右盘旋 + 套叠菱印 + 波浪中轴 + 日芒
+  `<svg class="glyphs" viewBox="0 0 100 160" xmlns="http://www.w3.org/2000/svg">
+    <g stroke="#b5402f" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="9" y="9" width="82" height="142" rx="3" stroke-width="2"/>
+      <rect x="14" y="14" width="72" height="132" rx="2" stroke-width="1"/>
+      <path d="M28,26 H72" stroke-width="1.8"/>
+      <path d="M34,26 V34 M42,26 V34 M50,26 V34 M58,26 V34 M66,26 V34" stroke-width="1.2"/>
+      <path d="M34,52 a3,3 0 1,1 3,-3 a6,6 0 1,1 -6,6 a9,9 0 1,1 9,-9 a11,11 0 1,1 -11,11" stroke-width="1.4"/>
+      <g transform="translate(100,0) scale(-1,1)"><path d="M34,52 a3,3 0 1,1 3,-3 a6,6 0 1,1 -6,6 a9,9 0 1,1 9,-9 a11,11 0 1,1 -11,11" stroke-width="1.4"/></g>
+      <path d="M50,48 L64,64 L50,80 L36,64 Z" stroke-width="1.8"/>
+      <path d="M50,54 L59,64 L50,74 L41,64 Z" stroke-width="1"/>
+      <path d="M50,84 q-8,8 0,16 q8,8 0,16 q-8,8 0,16" stroke-width="1.6"/>
+      <circle cx="50" cy="138" r="3" fill="#b5402f"/>
+      <path d="M50,124 V130 M50,146 V152 M36,138 H42 M64,138 H58 M40,128 L44,132 M60,128 L56,132 M40,148 L44,144 M60,148 L56,144" stroke-width="1"/>
+    </g>
+    <circle cx="50" cy="64" r="2.2" fill="#b5402f"/>
+  </svg>`
+];
+
+function buildTalismans(){
+  talismansEl.innerHTML = '';
+  for (let i = 0; i < 3; i++){
+    const t = document.createElement('div');
+    t.className = 'talisman';
+    t.dataset.idx = i;
+    t.innerHTML = `
+      <div class="paper">
+        ${TALISMAN_GLYPHS[i]}
+      </div>
+      <div class="char"></div>
+    `;
+    talismansEl.appendChild(t);
+    t.addEventListener('click', () => burnTalisman(t));
+  }
+}
+
+function updateWishText(){
+  currentWish = wishInput.value.trim();
+
+}
+wishInput.addEventListener('input', updateWishText);
+
+// 画面逐级变暗
+function darkenMore(){
+  currentDarken = Math.min(0.72, currentDarken + 0.15);
+  gsap.to('#darken', { opacity: currentDarken, duration: 1.6, ease: 'power1.inOut' });
+
+}
+
+// 点燃单张符纸：燃烧成灰动画
+function burnTalisman(t){
+  if (t.dataset.burned) return;
+  t.dataset.burned = '1';
+  const paper = t.querySelector('.paper');
+  const char = t.querySelector('.char');
+  t.classList.add('burning');
+
+  // 火焰
+  const flame = document.createElement('div');
+  flame.className = 'flame';
+  t.appendChild(flame);
+
+  // 火星
+  for (let i = 0; i < 7; i++){
+    const em = document.createElement('div');
+    em.className = 'ember';
+    em.style.left = (40 + Math.random() * 70) + 'px';
+    t.appendChild(em);
+    gsap.to(em, {
+      y: -90 - Math.random() * 70, x: (Math.random() - 0.5) * 40,
+      opacity: 0, duration: 1 + Math.random(), delay: 0.3 + Math.random() * 0.5,
+      ease: 'power1.out', onComplete: () => em.remove()
+    });
+  }
+
+  gsap.set(char, { scaleY: 0, transformOrigin: 'bottom center' });
+  const tl = gsap.timeline({
+    onComplete: () => {
+      t.classList.remove('burning');
+      t.classList.add('spent');
+      burned++;
+      darkenMore();
+      const ash = document.createElement('div');
+      ash.className = 'ash';
+      t.appendChild(ash);
+      gsap.fromTo(ash, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 0.85, duration: 0.5 });
+      gsap.to(paper, { opacity: 0, duration: 0.7, delay: 0.1 });
+      gsap.to(flame, { opacity: 0, scaleY: 0.2, duration: 0.6, delay: 0.2 });
+      gsap.to(ash, { opacity: 0, duration: 1.0, delay: 1.4 });
+    }
+  });
+  tl.to(flame, { scaleY: 1, opacity: 1, duration: 0.35, ease: 'power1.out' })
+    .to(char, { scaleY: 1, duration: 1.7, ease: 'power1.in' }, 0.25)
+    .to(paper, { rotationX: 10, duration: 1.7, ease: 'power1.inOut' }, 0.25);
+}
+
+function initRitual(){
+  gsap.fromTo('.talisman',
+    { y: 30, opacity: 0 },
+    { y: 0, opacity: 1, duration: 0.7, stagger: 0.15, ease: 'power2.out' });
+  gsap.fromTo('.finish-btn', { opacity: 0 }, { opacity: 1, duration: 0.6, delay: 0.5 });
+}
+
+
+buildTalismans();
+const control=(node,label)=>{
+ node.tabIndex=0;node.setAttribute('role','button');node.setAttribute('aria-label',label);
+ node.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();node.click()}})
+};
+for(const [id,title] of [['mailbox','打开邮箱'],['letterEnv','拆开信封'],['noteContinue','继续仪式'],['noteExit','放回信件']])control(document.getElementById(id),title);
+document.querySelectorAll('.talisman').forEach((t,i)=>{control(t,'点燃第 '+(i+1)+' 张符');t.addEventListener('click',()=>t.setAttribute('aria-disabled','true'))});
+document.getElementById('noteExit').onclick=()=>location.reload();
+const up=data=>{if(parent!==window)parent.postMessage(data,location.origin)};
+let previous='';
+const status57=()=>{
+ let step=0;const s=document.querySelector('.screen.active')?.id;
+ if(s==='screen-letter')step=document.getElementById('letterNote').classList.contains('show')?2:1;
+ if(s==='screen-ritual')step=3;
+ const count=document.querySelectorAll('.talisman[data-burned]').length,key=step+':'+count;
+ if(previous!==key){
+  previous=key;up({type:'sanfu-progress38',step,count});
+  if(step===2)document.getElementById('letterNote').removeAttribute('aria-hidden');
+ }
+};
+const finish=document.getElementById('finishRitual');
+finish.onclick=()=>{
+ let wish=wishInput.value.trim().slice(0,60);
+ const count=document.querySelectorAll('.talisman[data-burned]').length;
+ if(parent===window){location.href='./reader.html';return}
+ up({type:'sanfu-wish57',wish,count})
+};
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==parent||e.data?.type!=='sanfu-motion57')return;
+ gsap.globalTimeline.timeScale(e.data.quiet?35:1);document.documentElement.classList.toggle('still',!!e.data.quiet);
+});
+new MutationObserver(status57).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','data-burned']});
+status57();
+</script></body></html>
